@@ -36,6 +36,23 @@ void cleanupCollectionsRegistry(void);
 
 /* Collection switching */
 void collection_switch(collection *);
+void collection_switch_by_menu_index(int);
+
+/* Main window title and Collections menu */
+void collection_update_window_title(void);
+void collection_menu_rebuild(void);
+
+/* CSV path of a collection, e.g. PROGDIR:my_games.csv */
+void build_collection_csv_path(const collection *, char *, int);
+void collection_queue_csv_delete(const collection *);
+void collection_apply_csv_changes(void);
+BOOL collection_check_csv_names(char *, int);
+
+/* Setup window: Cancel reverts the changes, Save keeps them */
+void collection_snapshot_begin(void);
+void collection_snapshot_restore(void);
+void collection_snapshot_commit(void);
+void collection_remove(collection *);
 
 /* Collection preferences I/O */
 void load_collections_prefs(void);

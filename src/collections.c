@@ -21,12 +21,18 @@
 */
 
 #include <libraries/mui.h>
+#include <clib/alib_protos.h>
 #include <proto/exec.h>
+#include <proto/dos.h>
+#include <proto/muimaster.h>
 
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+
+#define iGame_NUMBERS
+#include "iGame_strings.h"
 
 #include "iGameExtern.h"
 #include "iGameGUI.h"
@@ -35,12 +41,42 @@
 #include "slavesList.h"
 #include "genresList.h"
 #include "fsfuncs.h"
+#include "strfuncs.h"
 
 extern struct ObjApp* app;
+extern igame_settings *iGameSettings;
 
 static collection *collectionsHead = NULL;
 static collection *collectionsTail = NULL;
 static collection *activeCollection = NULL;
+
+/* CSV files of removed collections, deleted when the setup window is saved */
+typedef struct pendingCsv
+{
+	char name[MAX_COLLECTION_NAME_SIZE + 1];
+	struct pendingCsv *next;
+} pendingCsv;
+
+static pendingCsv *pendingDeletes = NULL;
+
+/* Snapshot of the collections taken when the setup window opens, so Cancel can revert the changes */
+typedef struct snapEntry
+{
+	collection *node;
+	char name[MAX_COLLECTION_NAME_SIZE + 1];
+	char prefix[MAX_COLLECTION_NAME_SIZE + 1];
+	int is_default;
+	repos_list *paths;
+	struct snapEntry *next;
+} snapEntry;
+
+static snapEntry *snapshot = NULL;
+static BOOL snapshotActive = FALSE;
+
+/* The menu items hold a copy of the name, so they can be matched after a rename/remove */
+static APTR menuItems[MAX_MENU_COLLECTIONS];
+static char menuTitles[MAX_MENU_COLLECTIONS][MAX_COLLECTION_NAME_SIZE + 1];
+static int menuCount = 0;
 
 collection *getActiveCollection(void)
 {
@@ -104,10 +140,23 @@ void initCollectionsRegistry(void)
 
 void cleanupCollectionsRegistry(void)
 {
+	while (pendingDeletes)
+	{
+		pendingCsv *next = pendingDeletes->next;
+		free(pendingDeletes);
+		pendingDeletes = next;
+	}
+
 	collection *curr = collectionsHead;
 	while (curr != NULL)
 	{
 		collection *next = curr->next;
+		while (curr->scan_paths)
+		{
+			repos_list *path = curr->scan_paths->next;
+			free(curr->scan_paths);
+			curr->scan_paths = path;
+		}
 		free(curr);
 		curr = next;
 	}
@@ -158,13 +207,289 @@ BOOL validate_collection_name(const char *name)
 	return FALSE;
 }
 
-/* Build full CSV path from collection name */
-void build_collection_csv_path(const char *collection_name, char *result_path, int result_size)
+static void csv_path_from_prefix(const char *prefix, char *result_path, int result_size)
 {
-	char filename_prefix[MAX_FILENAME_PREFIX_SIZE];
+	snprintf(result_path, result_size, "PROGDIR:%s.csv", prefix);
+}
 
-	canonicalize_collection_name(collection_name, filename_prefix, sizeof(filename_prefix));
-	snprintf(result_path, result_size, "PROGDIR:%s", filename_prefix);
+/* The CSV is the one saved in collections.prefs, so an unsaved rename doesn't create a new file */
+void build_collection_csv_path(const collection *col, char *result_path, int result_size)
+{
+	char prefix[MAX_FILENAME_PREFIX_SIZE];
+
+	if (isStringEmpty(col->filename_prefix))
+		canonicalize_collection_name(col->name, prefix, sizeof(prefix));
+	else
+		strcpy(prefix, col->filename_prefix);
+
+	csv_path_from_prefix(prefix, result_path, result_size);
+}
+
+void collection_queue_csv_delete(const collection *col)
+{
+	if (isStringEmpty(col->filename_prefix))
+		return;  /* Never saved, so there is no CSV */
+
+	pendingCsv *p = (pendingCsv *)malloc(sizeof(pendingCsv));
+	if (!p)
+		return;
+
+	strcpy(p->name, col->filename_prefix);
+	p->next = pendingDeletes;
+	pendingDeletes = p;
+}
+
+static BOOL csv_delete_is_pending(const char *prefix)
+{
+	for (const pendingCsv *p = pendingDeletes; p != NULL; p = p->next)
+	{
+		if (strcmp(p->name, prefix) == 0)
+			return TRUE;
+	}
+	return FALSE;
+}
+
+/*
+ * Checks that the new or renamed collections can have a CSV: no other collection may
+ * canonicalise to the same name, and no CSV with that name may exist, unless it is about
+ * to be deleted. On failure, conflict gets the filename.
+ */
+BOOL collection_check_csv_names(char *conflict, int conflict_size)
+{
+	char prefix[MAX_FILENAME_PREFIX_SIZE], other[MAX_FILENAME_PREFIX_SIZE], path[MAX_PATH_SIZE];
+
+	for (const collection *col = collectionsHead; col != NULL; col = col->next)
+	{
+		canonicalize_collection_name(col->name, prefix, sizeof(prefix));
+
+		for (const collection *o = col->next; o != NULL; o = o->next)
+		{
+			canonicalize_collection_name(o->name, other, sizeof(other));
+			if (strcmp(prefix, other) == 0)
+			{
+				snprintf(conflict, conflict_size, "%s.csv", prefix);
+				return FALSE;
+			}
+		}
+
+		if (strcmp(col->filename_prefix, prefix) == 0)
+			continue;  /* Its own CSV */
+
+		csv_path_from_prefix(prefix, path, sizeof(path));
+		if (check_path_exists(path) && !csv_delete_is_pending(prefix))
+		{
+			snprintf(conflict, conflict_size, "%s.csv", prefix);
+			return FALSE;
+		}
+	}
+
+	return TRUE;
+}
+
+/* Called on Save: deletes the CSVs of removed collections and renames the ones of renamed collections */
+void collection_apply_csv_changes(void)
+{
+	char prefix[MAX_FILENAME_PREFIX_SIZE], old_path[MAX_PATH_SIZE], new_path[MAX_PATH_SIZE];
+
+	while (pendingDeletes)
+	{
+		pendingCsv *next = pendingDeletes->next;
+		csv_path_from_prefix(pendingDeletes->name, old_path, sizeof(old_path));
+		DeleteFile((CONST_STRPTR)old_path);
+		free(pendingDeletes);
+		pendingDeletes = next;
+	}
+
+	for (collection *col = collectionsHead; col != NULL; col = col->next)
+	{
+		canonicalize_collection_name(col->name, prefix, sizeof(prefix));
+
+		if (strcmp(col->filename_prefix, prefix) == 0)
+			continue;
+
+		if (!isStringEmpty(col->filename_prefix))
+		{
+			csv_path_from_prefix(col->filename_prefix, old_path, sizeof(old_path));
+			csv_path_from_prefix(prefix, new_path, sizeof(new_path));
+
+			/* If the rename fails, the collection keeps using its old file */
+			if (check_path_exists(old_path) && !Rename((CONST_STRPTR)old_path, (CONST_STRPTR)new_path))
+				continue;
+		}
+
+		strncpy(col->filename_prefix, prefix, MAX_COLLECTION_NAME_SIZE);
+		col->filename_prefix[MAX_COLLECTION_NAME_SIZE] = '\0';
+	}
+}
+
+static void free_paths(repos_list *p)
+{
+	while (p)
+	{
+		repos_list *next = p->next;
+		free(p);
+		p = next;
+	}
+}
+
+static repos_list *copy_paths(const repos_list *src)
+{
+	repos_list *head = NULL, *tail = NULL;
+
+	for (; src != NULL; src = src->next)
+	{
+		repos_list *p = (repos_list *)malloc(sizeof(repos_list));
+		if (!p)
+			break;
+
+		memcpy(p, src, sizeof(repos_list));
+		p->next = NULL;
+		if (tail)
+			tail->next = p;
+		else
+			head = p;
+		tail = p;
+	}
+
+	return head;
+}
+
+static void free_snapshot(void)
+{
+	while (snapshot)
+	{
+		snapEntry *next = snapshot->next;
+		free_paths(snapshot->paths);
+		free(snapshot);
+		snapshot = next;
+	}
+	snapshotActive = FALSE;
+}
+
+static BOOL snapshot_has(const collection *node)
+{
+	for (const snapEntry *e = snapshot; e != NULL; e = e->next)
+	{
+		if (e->node == node)
+			return TRUE;
+	}
+	return FALSE;
+}
+
+static BOOL registry_has(const collection *node)
+{
+	for (const collection *c = collectionsHead; c != NULL; c = c->next)
+	{
+		if (c == node)
+			return TRUE;
+	}
+	return FALSE;
+}
+
+void collection_snapshot_begin(void)
+{
+	if (snapshotActive)
+		return;  /* The setup window is already open */
+
+	snapEntry *tail = NULL;
+	for (const collection *col = collectionsHead; col != NULL; col = col->next)
+	{
+		snapEntry *e = (snapEntry *)calloc(1, sizeof(snapEntry));
+		if (!e)
+		{
+			free_snapshot();  /* No memory: the changes can't be reverted */
+			return;
+		}
+
+		e->node = (collection *)col;
+		strcpy(e->name, col->name);
+		strcpy(e->prefix, col->filename_prefix);
+		e->is_default = col->is_default;
+		e->paths = copy_paths(col->scan_paths);
+
+		if (tail)
+			tail->next = e;
+		else
+			snapshot = e;
+		tail = e;
+	}
+
+	snapshotActive = TRUE;
+}
+
+/* Cancel: brings back the collections as they were when the snapshot was taken */
+void collection_snapshot_restore(void)
+{
+	if (!snapshotActive)
+		return;
+
+	/* Collections added in the window go away */
+	collection *col = collectionsHead;
+	while (col)
+	{
+		collection *next = col->next;
+		if (!snapshot_has(col))
+		{
+			free_paths(col->scan_paths);
+			free(col);
+		}
+		col = next;
+	}
+
+	/* The original ones, including the removed, come back in their order */
+	collectionsHead = NULL;
+	collectionsTail = NULL;
+	for (snapEntry *e = snapshot; e != NULL; e = e->next)
+	{
+		collection *n = e->node;
+		strcpy(n->name, e->name);
+		strcpy(n->filename_prefix, e->prefix);
+		n->is_default = e->is_default;
+		free_paths(n->scan_paths);
+		n->scan_paths = e->paths;
+		e->paths = NULL;
+		addCollectionToRegistry(n);
+	}
+
+	while (pendingDeletes)
+	{
+		pendingCsv *next = pendingDeletes->next;
+		free(pendingDeletes);
+		pendingDeletes = next;
+	}
+
+	free_snapshot();
+}
+
+/* Save: the removed collections can finally be freed */
+void collection_snapshot_commit(void)
+{
+	if (!snapshotActive)
+		return;
+
+	for (const snapEntry *e = snapshot; e != NULL; e = e->next)
+	{
+		if (!registry_has(e->node))
+		{
+			free_paths(e->node->scan_paths);
+			free(e->node);
+		}
+	}
+
+	free_snapshot();
+}
+
+/* Removes a collection and queues its CSV for deletion on Save. It is freed on Save, so Cancel can bring it back */
+void collection_remove(collection *col)
+{
+	collection_queue_csv_delete(col);
+	removeCollectionFromRegistry(col);
+
+	if (!snapshotActive)
+	{
+		free_paths(col->scan_paths);
+		free(col);
+	}
 }
 
 /* Load collections from prefs file into registry */
@@ -176,6 +501,7 @@ void load_collections_prefs(void)
 
 	char line[PREFS_SECTION_MAX_SIZE];
 	collection *current_col = NULL;
+	repos_list *last_repo = NULL;
 
 	while (fgets(line, sizeof(line), fp))
 	{
@@ -209,6 +535,7 @@ void load_collections_prefs(void)
 			current_col->next = NULL;
 
 			addCollectionToRegistry(current_col);
+			last_repo = NULL;
 		}
 		/* Repository path (any other line under a section) */
 		else if (current_col && line[0] != '\0')
@@ -221,9 +548,13 @@ void load_collections_prefs(void)
 			strncpy(repo->repo, line, sizeof(repo->repo) - 1);
 			repo->repo[sizeof(repo->repo) - 1] = '\0';
 
-			/* Prepend to collection's scan_paths */
-			repo->next = current_col->scan_paths;
-			current_col->scan_paths = repo;
+			/* Append to collection's scan_paths, keeping the file order */
+			repo->next = NULL;
+			if (last_repo)
+				last_repo->next = repo;
+			else
+				current_col->scan_paths = repo;
+			last_repo = repo;
 		}
 	}
 
@@ -264,11 +595,100 @@ void save_default_collection_to_prefs(collection *col)
 	if (!col)
 		return;
 
-	extern igame_settings *iGameSettings;
 	if (iGameSettings)
 	{
 		strncpy(iGameSettings->default_collection, col->name, MAX_COLLECTION_NAME_SIZE);
 		iGameSettings->default_collection[MAX_COLLECTION_NAME_SIZE] = '\0';
+	}
+}
+
+/* "iGame - <collection>", or just "iGame" when no collection is active */
+void collection_update_window_title(void)
+{
+	/* MUI keeps the pointer to the title, so the buffer must outlive the call */
+	static char windowTitle[MAX_WINDOW_TITLE_SIZE];
+
+	const collection *col = getActiveCollection();
+	const char *base = (const char *)GetMBString(MSG_WI_MainWindow);
+
+	if (col)
+		snprintf(windowTitle, sizeof(windowTitle), "%s - %s", base, col->name);
+	else
+		snprintf(windowTitle, sizeof(windowTitle), "%s", base);
+
+	set(app->WI_MainWindow, MUIA_Window_Title, windowTitle);
+}
+
+static void collection_menu_update_checks(void)
+{
+	const collection *active = getActiveCollection();
+
+	/* Scanning needs a loaded collection with paths */
+	Object *strip = NULL;
+	get(app->WI_MainWindow, MUIA_Window_Menustrip, &strip);
+	Object *scan = strip ? (Object *)DoMethod(strip, MUIM_FindUData, MENU_SCAN) : NULL;
+	if (scan)
+		set(scan, MUIA_Menuitem_Enabled, active != NULL && active->scan_paths != NULL);
+
+	for (int i = 0; i < menuCount; i++)
+		set(menuItems[i], MUIA_Menuitem_Checked, active && strcmp(menuTitles[i], active->name) == 0);
+}
+
+/* Rebuilds the collection items of the Collections menu (max MAX_MENU_COLLECTIONS) */
+void collection_menu_rebuild(void)
+{
+	Object *strip = NULL;
+	get(app->WI_MainWindow, MUIA_Window_Menustrip, &strip);
+	if (!strip)
+		return;
+
+	Object *menu = (Object *)DoMethod(strip, MUIM_FindUData, MENU_COLLECTIONS);
+	if (!menu)
+		return;
+
+	for (int i = 0; i < menuCount; i++)
+	{
+		DoMethod(menu, MUIM_Family_Remove, menuItems[i]);
+		MUI_DisposeObject(menuItems[i]);
+	}
+	menuCount = 0;
+
+	const collection *col = getCollectionsHead();
+	while (col && menuCount < MAX_MENU_COLLECTIONS)
+	{
+		strncpy(menuTitles[menuCount], col->name, MAX_COLLECTION_NAME_SIZE);
+		menuTitles[menuCount][MAX_COLLECTION_NAME_SIZE] = '\0';
+
+		menuItems[menuCount] = MenuitemObject,
+			MUIA_Menuitem_Title, menuTitles[menuCount],
+			MUIA_Menuitem_Checkit, TRUE,
+			MUIA_UserData, MENU_COLLECTION_ITEM_BASE + menuCount,
+			End;
+		if (!menuItems[menuCount])
+			break;
+
+		DoMethod(menu, MUIM_Family_AddTail, menuItems[menuCount]);
+		menuCount++;
+		col = col->next;
+	}
+
+	collection_menu_update_checks();
+}
+
+void collection_switch_by_menu_index(int index)
+{
+	if (index < 0 || index >= menuCount)
+		return;
+
+	collection *col = getCollectionsHead();
+	while (col)
+	{
+		if (strcmp(col->name, menuTitles[index]) == 0)
+		{
+			collection_switch(col);
+			return;
+		}
+		col = col->next;
 	}
 }
 
@@ -279,34 +699,20 @@ void collection_switch(collection *newCollection)
 		return;
 
 	/* Freeze UI */
-	if (app)
-		set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
+	set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
 
-	/* Unload old collection: clear all global lists */
-	emptySlavesList();
-	emptyGenresList();
+	/* Save the open collection like on exit */
+	if (iGameSettings->save_stats_on_exit)
+		save_list();
 
-	/* Switch active collection */
 	setActiveCollection(newCollection);
 
-	/* Load new collection's CSV */
-	char csv_path[MAX_PATH_SIZE];
-	build_collection_csv_path(newCollection->name, csv_path, sizeof(csv_path));
-	strcat(csv_path, ".csv");  /* Append .csv extension */
-
 	setStatusText("Loading collection...");
-	slavesListLoadFromCSV(csv_path);
+	collection_reload_lists();
 
-	/* Refresh UI displays */
-	populateGenresLists();
-	filter_change();
-
-	/* Update status */
-	char status_msg[128];
-	snprintf(status_msg, sizeof(status_msg), "Collection: %s", newCollection->name);
-	setStatusText(status_msg);
+	collection_update_window_title();
+	collection_menu_update_checks();
 
 	/* Unfreeze UI */
-	if (app)
-		set(app->WI_MainWindow, MUIA_Window_Sleep, FALSE);
+	set(app->WI_MainWindow, MUIA_Window_Sleep, FALSE);
 }

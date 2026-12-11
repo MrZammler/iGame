@@ -30,6 +30,7 @@
 #define DEFAULT_REPOS_FILE "PROGDIR:repos.prefs"
 #define DEFAULT_COLLECTIONS_FILE "PROGDIR:collections.prefs"
 #define DEFAULT_COLLECTION_NAME "Default"
+#define MIGRATED_COLLECTION_NAME "Gameslist" // Canonicalises to gameslist, the CSV of iGame 2.x
 #define DEFAULT_GENRES_FILE "PROGDIR:genres"
 #define DEFAULT_SCREENSHOT_FILE "PROGDIR:igame.iff"
 #define DEFAULT_LOGO_FILE "PROGDIR:logo.iff"
@@ -82,6 +83,9 @@
 #define MAX_COLLECTION_NAME_SIZE 16
 #define MAX_FILENAME_PREFIX_SIZE 64
 #define PREFS_SECTION_MAX_SIZE 256
+#define MAX_WINDOW_TITLE_SIZE 25
+#define MAX_MENU_COLLECTIONS 25
+#define MENU_COLLECTION_ITEM_BASE 1000 // Return IDs of the collection menu items
 
 #ifndef MAKE_ID
 #define MAKE_ID(a,b,c,d) ((ULONG) (a)<<24 | (ULONG) (b)<<16 | (ULONG) (c)<<8 | (ULONG) (d))
@@ -133,7 +137,7 @@ typedef struct repos
 typedef struct collection
 {
 	char name[MAX_COLLECTION_NAME_SIZE + 1];
-	char filename_prefix[MAX_COLLECTION_NAME_SIZE + 1];
+	char filename_prefix[MAX_COLLECTION_NAME_SIZE + 1]; // Name of the CSV on disk, without .csv. Empty until a new collection is saved
 
 	repos_list *scan_paths;
 

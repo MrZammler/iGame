@@ -100,7 +100,6 @@ static void collections_add_handler(void)
 	memset(new_col, 0, sizeof(collection));
 	strncpy(new_col->name, new_name, MAX_COLLECTION_NAME_SIZE);
 	new_col->name[MAX_COLLECTION_NAME_SIZE] = '\0';
-	canonicalize_collection_name(new_name, new_col->filename_prefix, sizeof(new_col->filename_prefix));
 	new_col->scan_paths = NULL;
 	new_col->is_default = 0;
 	new_col->next = NULL;
@@ -110,47 +109,44 @@ static void collections_add_handler(void)
 
 	/* Update UI */
 	DoMethod(app->LV_Collections, MUIM_List_InsertSingle, new_col->name, MUIV_List_Insert_Bottom);
-	DoMethod(app->LV_Collections, MUIM_List_Sort);
+}
+
+/* The list and the registry have the same order, so the selected collection is found by its position.
+   Names can't be used, as they can be the same while the user types */
+static collection *selected_collection(void)
+{
+	LONG index = MUIV_List_Active_Off;
+	get(app->LV_Collections, MUIA_List_Active, &index);
+	if (index < 0)
+		return NULL;
+
+	collection *col = getCollectionsHead();
+	while (col && index-- > 0)
+		col = col->next;
+
+	return col;
 }
 
 /* Remove selected collection */
 static void collections_remove_handler(void)
 {
-	char *selected_name = NULL;
-	DoMethod(app->LV_Collections, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &selected_name);
+	collection *col = selected_collection();
 
-	if (!selected_name)
+	/* Don't delete if it's the active collection */
+	if (!col || col == getActiveCollection())
 		return;
 
-	/* Find collection in registry */
-	collection *col = getCollectionsHead();
-	while (col)
-	{
-		if (strcmp(col->name, selected_name) == 0)
-		{
-			/* Don't delete if it's the active collection */
-			if (col == getActiveCollection())
-				return;
-
-			/* Remove from registry and free */
-			removeCollectionFromRegistry(col);
-			free(col);
-
-			/* Update UI */
-			DoMethod(app->LV_Collections, MUIM_List_Remove, MUIV_List_Remove_Active);
-			break;
-		}
-		col = col->next;
-	}
+	/* The registry must be updated before the list, as the list change selects another item */
+	collection_remove(col);
+	DoMethod(app->LV_Collections, MUIM_List_Remove, MUIV_List_Remove_Active);
 }
 
 /* Selection changed: update right-side details */
 static void collections_select_handler(void)
 {
-	char *selected_name = NULL;
-	DoMethod(app->LV_Collections, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &selected_name);
+	collection *col = selected_collection();
 
-	if (!selected_name)
+	if (!col)
 	{
 		/* Disable detail fields if no selection */
 		set(app->STR_CollectionName, MUIA_Disabled, TRUE);
@@ -162,118 +158,75 @@ static void collections_select_handler(void)
 		return;
 	}
 
-	/* Find collection in registry */
-	collection *col = getCollectionsHead();
-	while (col)
+	/* Enable detail fields */
+	set(app->STR_CollectionName, MUIA_Disabled, FALSE);
+	set(app->CH_CollectionDefault, MUIA_Disabled, FALSE);
+	set(app->LV_CollectionRepoPaths, MUIA_Disabled, FALSE);
+	set(app->PA_CollectionRepoPath, MUIA_Disabled, FALSE);
+	set(app->BT_CollectionPathAdd, MUIA_Disabled, FALSE);
+	/* BT_CollectionPathRemove stays disabled until a path is selected */
+
+	/* Update name and default fields, without triggering their handlers */
+	nnset(app->STR_CollectionName, MUIA_String_Contents, col->name);
+	nnset(app->CH_CollectionDefault, MUIA_Selected, col->is_default);
+
+	/* Update repository paths list */
+	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Clear);
+
+	/* Use quiet mode for efficient batch insertion */
+	set(app->LV_CollectionRepoPaths, MUIA_List_Quiet, TRUE);
+
+	repos_list *repo = col->scan_paths;
+	while (repo)
 	{
-		if (strcmp(col->name, selected_name) == 0)
-		{
-
-			/* Enable detail fields */
-			set(app->STR_CollectionName, MUIA_Disabled, FALSE);
-			set(app->CH_CollectionDefault, MUIA_Disabled, FALSE);
-			set(app->LV_CollectionRepoPaths, MUIA_Disabled, FALSE);
-			set(app->PA_CollectionRepoPath, MUIA_Disabled, FALSE);
-			set(app->BT_CollectionPathAdd, MUIA_Disabled, FALSE);
-			/* BT_CollectionPathRemove stays disabled until a path is selected */
-
-			/* Update name field */
-			set(app->STR_CollectionName, MUIA_String_Contents, col->name);
-
-			/* Update default checkbox */
-			set(app->CH_CollectionDefault, MUIA_Selected, col->is_default);
-
-			/* Update repository paths list */
-			DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Clear);
-
-			/* Use quiet mode for efficient batch insertion */
-			set(app->LV_CollectionRepoPaths, MUIA_List_Quiet, TRUE);
-
-			repos_list *repo = col->scan_paths;
-			while (repo)
-			{
-				DoMethod(app->LV_CollectionRepoPaths, MUIM_List_InsertSingle, repo->repo, MUIV_List_Insert_Bottom);
-				repo = repo->next;
-			}
-
-			/* Disable quiet mode and sort */
-			set(app->LV_CollectionRepoPaths, MUIA_List_Quiet, FALSE);
-			DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Sort);
-
-			/* Clear path selection so remove button stays disabled */
-			set(app->LV_CollectionRepoPaths, MUIA_List_Active, MUIV_List_Active_Off);
-
-			break;
-		}
-		col = col->next;
+		DoMethod(app->LV_CollectionRepoPaths, MUIM_List_InsertSingle, repo->repo, MUIV_List_Insert_Bottom);
+		repo = repo->next;
 	}
+
+	/* Disable quiet mode and sort */
+	set(app->LV_CollectionRepoPaths, MUIA_List_Quiet, FALSE);
+	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Sort);
+
+	/* Clear path selection so remove button stays disabled */
+	set(app->LV_CollectionRepoPaths, MUIA_List_Active, MUIV_List_Active_Off);
 }
 
 /* Rename collection (on string field change) */
 static void collections_rename_handler(void)
 {
-	char *selected_name = NULL;
 	char *new_name = NULL;
+	collection *col = selected_collection();
 
-	DoMethod(app->LV_Collections, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &selected_name);
 	get(app->STR_CollectionName, MUIA_String_Contents, &new_name);
 
-	if (!selected_name || !new_name || !validate_collection_name(new_name))
+	if (!col || !new_name || !validate_collection_name(new_name))
 		return;
 
-	/* Find collection and update */
-	collection *col = getCollectionsHead();
-	while (col)
-	{
-		if (strcmp(col->name, selected_name) == 0)
-		{
-			strncpy(col->name, new_name, MAX_COLLECTION_NAME_SIZE);
-			col->name[MAX_COLLECTION_NAME_SIZE] = '\0';
-			canonicalize_collection_name(new_name, col->filename_prefix, sizeof(col->filename_prefix));
-
-			/* Update listview */
-			DoMethod(app->LV_Collections, MUIM_List_Redraw, MUIV_List_Redraw_Active);
-
-			break;
-		}
-		col = col->next;
-	}
+	/* The list shows the name of the collection, so it only needs a redraw */
+	strncpy(col->name, new_name, MAX_COLLECTION_NAME_SIZE);
+	col->name[MAX_COLLECTION_NAME_SIZE] = '\0';
+	DoMethod(app->LV_Collections, MUIM_List_Redraw, MUIV_List_Redraw_Active);
 }
 
 /* Update default status for selected collection */
 static void collections_default_handler(void)
 {
-	char *selected_name = NULL;
 	int is_default = 0;
+	collection *col = selected_collection();
 
-	DoMethod(app->LV_Collections, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &selected_name);
 	get(app->CH_CollectionDefault, MUIA_Selected, &is_default);
 
-	if (!selected_name)
+	if (!col)
 		return;
 
 	/* If setting this collection as default, unset all others */
 	if (is_default)
 	{
-		collection *col = getCollectionsHead();
-		while (col)
-		{
-			col->is_default = 0;
-			col = col->next;
-		}
+		for (collection *other = getCollectionsHead(); other != NULL; other = other->next)
+			other->is_default = 0;
 	}
 
-	/* Find selected collection and update */
-	collection *col = getCollectionsHead();
-	while (col)
-	{
-		if (strcmp(col->name, selected_name) == 0)
-		{
-			col->is_default = is_default;
-			break;
-		}
-		col = col->next;
-	}
+	col->is_default = is_default;
 }
 
 /* Path selection changed: enable/disable remove button */
@@ -308,146 +261,128 @@ static int path_exists_in_collection(collection *col, const char *path)
 /* Add path to selected collection */
 static void collection_path_add_handler(void)
 {
-	char *selected_name = NULL;
 	char *repo_path = NULL;
-	int bufSize = sizeof(char) * MAX_PATH_SIZE;
-	char *buf = malloc(bufSize);
+	collection *col = selected_collection();
 
+	get(app->STR_CollectionRepoPath, MUIA_String_Contents, &repo_path);
+
+	if (!col || !repo_path || strlen(repo_path) == 0)
+		return;
+
+	char *buf = malloc(sizeof(char) * MAX_PATH_SIZE);
 	if (!buf)
 		return;
 
-	DoMethod(app->LV_Collections, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &selected_name);
-	get(app->STR_CollectionRepoPath, MUIA_String_Contents, &repo_path);
-
-	if (!selected_name || !repo_path || strlen(repo_path) == 0)
+	/* Create repos_list node */
+	repos_list *repo = (repos_list *)malloc(sizeof(repos_list));
+	if (!repo)
 	{
 		free(buf);
 		return;
 	}
 
-	/* Find collection */
-	collection *col = getCollectionsHead();
-	while (col)
+	/* Remove trailing slash if present */
+	char *path_copy = malloc(strlen(repo_path) + 1);
+	if (!path_copy)
 	{
-		if (strcmp(col->name, selected_name) == 0)
-		{
-			/* Create repos_list node */
-			repos_list *repo = (repos_list *)malloc(sizeof(repos_list));
-			if (!repo)
-			{
-				free(buf);
-				return;
-			}
+		free(repo);
+		free(buf);
+		return;
+	}
+	strcpy(path_copy, repo_path);
+	if (strlen(path_copy) > 0 && path_copy[strlen(path_copy) - 1] == '/')
+		path_copy[strlen(path_copy) - 1] = '\0';
 
-			/* Remove trailing slash if present */
-			char *path_copy = malloc(strlen(repo_path) + 1);
-			if (!path_copy)
-			{
-				free(repo);
-				free(buf);
-				return;
-			}
-			strcpy(path_copy, repo_path);
-			if (strlen(path_copy) > 0 && path_copy[strlen(path_copy) - 1] == '/')
-				path_copy[strlen(path_copy) - 1] = '\0';
+	/* Get full path */
+	getFullPath(path_copy, buf);
+	strcpy(repo->repo, buf);
+	if (isPathOnAssign(path_copy))
+		strcpy(repo->repo, path_copy);
 
-			/* Get full path */
-			getFullPath(path_copy, buf);
-			strcpy(repo->repo, buf);
-			if (isPathOnAssign(path_copy))
-				strcpy(repo->repo, path_copy);
+	free(path_copy);
+	free(buf);
 
-			free(path_copy);
-
-			/* Check if path already exists in collection */
-			if (path_exists_in_collection(col, repo->repo))
-			{
-				msg_box(GetMBString(MSG_ERR_CollectionPathExists));
-				free(repo);
-				free(buf);
-				return;
-			}
-
-			/* Add to collection's scan_paths at end */
-			repo->next = NULL;
-			if (col->scan_paths == NULL)
-			{
-				col->scan_paths = repo;
-			}
-			else
-			{
-				/* Find tail and append */
-				repos_list *tail = col->scan_paths;
-				while (tail->next != NULL)
-					tail = tail->next;
-				tail->next = repo;
-			}
-
-			/* Update UI and sort */
-			DoMethod(app->LV_CollectionRepoPaths, MUIM_List_InsertSingle, repo->repo, MUIV_List_Insert_Bottom);
-			DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Sort);
-
-			/* Clear path input */
-			set(app->STR_CollectionRepoPath, MUIA_String_Contents, "");
-
-			break;
-		}
-		col = col->next;
+	/* Check if path already exists in collection */
+	if (path_exists_in_collection(col, repo->repo))
+	{
+		msg_box(GetMBString(MSG_ERR_CollectionPathExists));
+		free(repo);
+		return;
 	}
 
-	free(buf);
+	/* Add to collection's scan_paths at end */
+	repo->next = NULL;
+	if (col->scan_paths == NULL)
+	{
+		col->scan_paths = repo;
+	}
+	else
+	{
+		repos_list *tail = col->scan_paths;
+		while (tail->next != NULL)
+			tail = tail->next;
+		tail->next = repo;
+	}
+
+	/* Update UI and sort */
+	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_InsertSingle, repo->repo, MUIV_List_Insert_Bottom);
+	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Sort);
+
+	/* Clear path input */
+	set(app->STR_CollectionRepoPath, MUIA_String_Contents, "");
 }
 
 /* Remove selected path from collection */
 static void collection_path_remove_handler(void)
 {
-	char *selected_name = NULL;
 	char *path = NULL;
+	collection *col = selected_collection();
 
-	DoMethod(app->LV_Collections, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &selected_name);
 	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &path);
 
-	if (!selected_name || !path)
+	if (!col || !path)
 		return;
 
-	/* Find collection */
-	collection *col = getCollectionsHead();
-	while (col)
+	/* Find and remove path from collection's scan_paths */
+	repos_list *current = col->scan_paths;
+	repos_list *prev = NULL;
+
+	while (current)
 	{
-		if (strcmp(col->name, selected_name) == 0)
+		if (strcmp(current->repo, path) == 0)
 		{
-			/* Find and remove path from collection's scan_paths */
-			repos_list *current = col->scan_paths;
-			repos_list *prev = NULL;
+			if (prev)
+				prev->next = current->next;
+			else
+				col->scan_paths = current->next;
 
-			while (current)
-			{
-				if (strcmp(current->repo, path) == 0)
-				{
-					if (prev)
-						prev->next = current->next;
-					else
-						col->scan_paths = current->next;
-
-					free(current);
-
-					/* Update UI */
-					DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Remove, MUIV_List_Remove_Active);
-					return;
-				}
-
-				prev = current;
-				current = current->next;
-			}
-			break;
+			/* The list entry is removed first, as it points to the path */
+			DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Remove, MUIV_List_Remove_Active);
+			free(current);
+			return;
 		}
-		col = col->next;
+
+		prev = current;
+		current = current->next;
 	}
 }
 
 /* Save all collections to prefs file and close window */
 static void save_collections(void)
 {
+	/* A new or renamed collection can't take the name of an existing CSV */
+	char conflict[MAX_FILENAME_PREFIX_SIZE + 8];
+	if (!collection_check_csv_names(conflict, sizeof(conflict)))
+	{
+		char msg[128];
+		snprintf(msg, sizeof(msg), (const char*)GetMBString(MSG_ERR_CollectionCsvExists), conflict);
+		msg_box(msg);
+		return;
+	}
+
+	/* Rename/delete the CSV files of renamed/removed collections */
+	collection_apply_csv_changes();
+
 	/* Save collections structure */
 	save_collections_prefs();
 
@@ -474,6 +409,39 @@ static void save_collections(void)
 
 	/* Save settings to persist the default collection name */
 	settings_save();
+
+	/* Names or the list of collections may have changed */
+	collection_menu_rebuild();
+	collection_update_window_title();
+
+	collection_snapshot_commit();
+	set(app->WI_Collections, MUIA_Window_Open, FALSE);
+}
+
+/* Cancel and close request: reverts every change made in the window */
+static void collections_cancel_handler(void)
+{
+	/* The lists point to data that is about to change */
+	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Clear);
+	DoMethod(app->LV_Collections, MUIM_List_Clear);
+
+	collection_snapshot_restore();
+	set(app->WI_Collections, MUIA_Window_Open, FALSE);
+}
+
+/* Fills the window with the collections and opens it */
+void collections_window_open(void)
+{
+	collection_snapshot_begin();
+
+	DoMethod(app->LV_CollectionRepoPaths, MUIM_List_Clear);
+	DoMethod(app->LV_Collections, MUIM_List_Clear);
+
+	for (const collection *col = getCollectionsHead(); col != NULL; col = col->next)
+		DoMethod(app->LV_Collections, MUIM_List_InsertSingle, col->name, MUIV_List_Insert_Bottom);
+
+	set(app->LV_Collections, MUIA_List_Active, MUIV_List_Active_Off);
+	set(app->WI_Collections, MUIA_Window_Open, TRUE);
 }
 
 /* Create Collections window UI */
@@ -608,6 +576,7 @@ void setCollectionsWindowMethods(struct ObjApp *object)
 	MakeStaticHook(CollectionPathRemoveHook, collection_path_remove_handler);
 	MakeStaticHook(CollectionPathSelectHook, collection_path_select_handler);
 	MakeStaticHook(CollectionsSaveHook, save_collections);
+	MakeStaticHook(CollectionsCancelHook, collections_cancel_handler);
 
 	/* Initialize path remove button as disabled (until path selected) */
 	set(object->BT_CollectionPathRemove, MUIA_Disabled, TRUE);
@@ -621,8 +590,8 @@ void setCollectionsWindowMethods(struct ObjApp *object)
 	/* Window close request (X button) */
 	DoMethod(object->WI_Collections,
 		MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-		object->WI_Collections, 3,
-		MUIM_Set, MUIA_Window_Open, FALSE
+		object->App, 2,
+		MUIM_CallHook, &CollectionsCancelHook
 	);
 
 	/* Add button */
@@ -681,23 +650,17 @@ void setCollectionsWindowMethods(struct ObjApp *object)
 		MUIM_CallHook, &CollectionPathSelectHook
 	);
 
-	/* OK button: save and close */
+	/* OK button: save, and close if it succeeds */
 	DoMethod(object->BT_CollectionsOK,
 		MUIM_Notify, MUIA_Pressed, FALSE,
 		object->App, 2,
 		MUIM_CallHook, &CollectionsSaveHook
 	);
 
-	DoMethod(object->BT_CollectionsOK,
-		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->WI_Collections, 3,
-		MUIM_Set, MUIA_Window_Open, FALSE
-	);
-
-	/* Cancel button: close without saving */
+	/* Cancel button: revert the changes and close */
 	DoMethod(object->BT_CollectionsCancel,
 		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->WI_Collections, 3,
-		MUIM_Set, MUIA_Window_Open, FALSE
+		object->App, 2,
+		MUIM_CallHook, &CollectionsCancelHook
 	);
 }

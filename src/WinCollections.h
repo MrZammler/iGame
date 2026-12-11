@@ -28,5 +28,6 @@
 /* Window creation and event setup */
 APTR getCollectionsWindow(struct ObjApp *object);
 void setCollectionsWindowMethods(struct ObjApp *object);
+void collections_window_open(void);
 
 #endif

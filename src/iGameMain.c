@@ -47,6 +47,7 @@
 #include "fsfuncs.h"
 #include "funcs.h"
 #include "collections.h"
+#include "WinCollections.h"
 #include "iGameGUI.h"
 #include "migrate.h"
 
@@ -200,20 +201,16 @@ int main(int argc, char **argv)
 				break;
 
 			case MENU_COLLECTIONS_SETUP:
-				/* Populate listview with all collections from registry */
-				DoMethod(app->LV_Collections, MUIM_List_Clear);
-				collection *col = getCollectionsHead();
-				while (col)
-				{
-					DoMethod(app->LV_Collections, MUIM_List_InsertSingle, col->name, MUIV_List_Insert_Bottom);
-					col = col->next;
-				}
-				/* Open window */
-				set(app->WI_Collections, MUIA_Window_Open, TRUE);
+				collections_window_open();
 				break;
 
 			case MENU_MUISETTINGS:
 				DoMethod(app->App, MUIM_Application_OpenConfigWindow, 0);
+				break;
+
+			default:
+				if (eventId >= MENU_COLLECTION_ITEM_BASE && eventId < MENU_COLLECTION_ITEM_BASE + MAX_MENU_COLLECTIONS)
+					collection_switch_by_menu_index(eventId - MENU_COLLECTION_ITEM_BASE);
 				break;
 		}
 

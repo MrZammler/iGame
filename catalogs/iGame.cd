@@ -14,7 +14,7 @@ MSG_MNlabel2Actions (//)
 Actions
 ;
 MSG_MNlabelScan (//)
-Scan Repositories
+Scan Collection
 ;
 MSG_MNlabelScanChar (//)
 R_
@@ -239,7 +239,7 @@ MSG_GameExecutable (//)
 Select executable...
 ;
 MSG_TotalNumberOfGames (//)
-Total %d games.
+Total %d items.
 ;
 MSG_UnknownGenre (//)
 Unknown
@@ -414,4 +414,7 @@ Remove
 ;
 MSG_ERR_CollectionPathExists (//)
 This path already exists in the collection.
+;
+MSG_ERR_CollectionCsvExists (//)
+A csv file named %s already exists.
 ;

@@ -89,6 +89,7 @@ static int get_cycle_index(Object *);
 static void showSlavesList(void);
 static LONG xget(Object *, ULONG);
 static void setLastScanBitfield(void);
+static void showDefaultScreenshot(void);
 
 repos_list *item_repos = NULL, *repos = NULL;
 igame_settings *current_settings = NULL;
@@ -372,11 +373,53 @@ static void populateChipsetList(void)
 	set(app->CY_ChipsetList, MUIA_Cycle_Entries, app->CY_ChipsetListContent);
 }
 
+static void loadActiveCollectionCSV(void)
+{
+	const collection *col = getActiveCollection();
+	if (!col)
+		return;
+
+	char csv_path[MAX_PATH_SIZE];
+	build_collection_csv_path(col, csv_path, sizeof(csv_path));
+
+	BENCH_DECLARE;
+	BENCH_START();
+	slavesListLoadFromCSV(csv_path);
+	BENCH_END("CSV load");
+}
+
 // Clears the list of items
 static void clear_gameslist(void)
 {
 	DoMethod(app->LV_GamesList, MUIM_NList_Clear);
 	set(app->LV_GamesList, MUIA_NList_Quiet, TRUE);
+}
+
+// Replaces the loaded lists with the ones of the active collection
+void collection_reload_lists(void)
+{
+	emptySlavesList();
+	emptyGenresList();
+	emptyChipsetList();
+
+	if (!current_settings->hide_side_panel)
+		DoMethod(app->LV_GenresList, MUIM_List_Clear);
+	DoMethod(app->LV_WI_Information_Genre, MUIM_List_Clear);
+
+	// Reset the filters to show all
+	nnset(app->STR_Filter, MUIA_String_Contents, "");
+	nnset(app->CY_FilterList, MUIA_Cycle_Active, GROUP_SHOWALL);
+	if (!current_settings->hide_side_panel)
+		nnset(app->CY_ChipsetList, MUIA_Cycle_Active, 0);
+
+	loadActiveCollectionCSV();
+
+	populateGenresLists();
+	if (!current_settings->hide_side_panel)
+		populateChipsetList();
+	filter_change();
+
+	showDefaultScreenshot();
 }
 
 void app_start(void)
@@ -401,6 +444,9 @@ void app_start(void)
 		}
 	}
 
+	collection_update_window_title();
+	collection_menu_rebuild();
+
 	load_repos(DEFAULT_REPOS_FILE);
 	apply_settings();
 
@@ -417,15 +463,10 @@ void app_start(void)
 
 	set(app->WI_MainWindow, MUIA_Window_Open, TRUE);
 
-	// Load the slaves list from the gameslist file
+	// Load the default collection's list, if there is one
 	setStatusText(GetMBString(MSG_LoadingSavedList));
 	set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
-	{
-		BENCH_DECLARE;
-		BENCH_START();
-		slavesListLoadFromCSV((CONST_STRPTR)DEFAULT_GAMESLIST_FILE);
-		BENCH_END("CSV load");
-	}
+	loadActiveCollectionCSV();
 
 	populateGenresLists(); // This calls the filter_change()
 	if (!current_settings->hide_side_panel)
@@ -1010,17 +1051,22 @@ static BOOL examineFolder(char *path)
 
 void scan_repositories(void)
 {
-	if (repos)
+	const collection *col = getActiveCollection();
+	if (col && col->scan_paths)
 	{
 		BENCH_DECLARE;
 		BENCH_START();
 		set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
 
-		for (item_repos = repos; item_repos != NULL; item_repos = item_repos->next)
+		char status[128];
+		snprintf(status, sizeof(status), (const char*)GetMBString(MSG_ScanningPleaseWait), col->name);
+		setStatusText(status);
+
+		for (repos_list *path = col->scan_paths; path != NULL; path = path->next)
 		{
-			if(check_path_exists(item_repos->repo))
+			if(check_path_exists(path->repo))
 			{
-				if (!(examineFolder(item_repos->repo))) break;
+				if (!(examineFolder(path->repo))) break;
 			}
 		}
 		setStatusText(GetMBString(MSG_ScanCompletedUpdatingList));
@@ -1432,9 +1478,16 @@ void app_stop(void)
 
 void save_list(void)
 {
+	const collection *col = getActiveCollection();
+	if (!col)
+		return;
+
+	char csv_path[MAX_PATH_SIZE];
+	build_collection_csv_path(col, csv_path, sizeof(csv_path));
+
 	BENCH_DECLARE;
 	BENCH_START();
-	slavesListSaveToCSV(DEFAULT_GAMESLIST_FILE);
+	slavesListSaveToCSV(csv_path);
 	BENCH_END("CSV save");
 }
 
@@ -1592,7 +1645,12 @@ void settings_use(void)
 void settings_save(void)
 {
 	settings_use();
+	settings_write();
+}
 
+// Writes the settings as they are in memory, without reading them from the GUI
+void settings_write(void)
+{
 	const int buffer_size = 512;
 	char* file_line = malloc(buffer_size * sizeof(char));
 	if (file_line == NULL)
