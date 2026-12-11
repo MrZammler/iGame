@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: http://URL/\n"
-"POT-Creation-Date: 2026-12-11 17:40+0000\n"
+"POT-Creation-Date: 2026-12-11 20:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -124,10 +124,6 @@ msgctxt "MSG_MNMainiGameSettings (//)"
 msgid "Settings..."
 msgstr ""
 
-msgctxt "MSG_MNlabel2GameRepositories (//)"
-msgid "Repositories..."
-msgstr ""
-
 msgctxt "MSG_MNMainMUISettings (//)"
 msgid "MUI Settings..."
 msgstr ""
@@ -182,22 +178,6 @@ msgstr ""
 
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
-msgstr ""
-
-msgctxt "MSG_WI_GameRepositories (//)"
-msgid "Game Repositories"
-msgstr ""
-
-msgctxt "MSG_BT_AddRepo (//)"
-msgid "Add"
-msgstr ""
-
-msgctxt "MSG_BT_RemoveRepo (//)"
-msgid "Remove"
-msgstr ""
-
-msgctxt "MSG_BT_CloseRepoWindow (//)"
-msgid "Close"
 msgstr ""
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
@@ -374,10 +354,6 @@ msgstr ""
 
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
-msgstr ""
-
-msgctxt "MSG_CouldNotCreateReposFile (//)"
-msgid "Could not create repos.prefs file!"
 msgstr ""
 
 msgctxt "MSG_SelectGameFromList (//)"

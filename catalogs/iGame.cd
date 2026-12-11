@@ -79,9 +79,6 @@ Settings
 MSG_MNMainiGameSettings (//)
 Settings...
 ;
-MSG_MNlabel2GameRepositories (//)
-Repositories...
-;
 MSG_MNMainMUISettings (//)
 MUI Settings...
 ;
@@ -123,18 +120,6 @@ Save
 ;
 MSG_BT_PropertiesCancel (//)
 Cancel
-;
-MSG_WI_GameRepositories (//)
-Game Repositories
-;
-MSG_BT_AddRepo (//)
-Add
-;
-MSG_BT_RemoveRepo (//)
-Remove
-;
-MSG_BT_CloseRepoWindow (//)
-Close
 ;
 MSG_WI_AddNonWHDLoad (//)
 Add a Game
@@ -267,9 +252,6 @@ Error while executing the selected entry.\nPlease make sure WHDLoad is in your p
 ;
 MSG_ScanningPleaseWait (//)
 Scanning [%s]. Please wait...
-;
-MSG_CouldNotCreateReposFile (//)
-Could not create repos.prefs file!
 ;
 MSG_SelectGameFromList (//)
 Please select an entry from the list.

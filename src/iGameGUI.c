@@ -113,8 +113,6 @@ static struct NewMenu MenuMainWin[] =
 
 	{ NM_TITLE, STR_ID(MSG_MNMainPreferences)						, 0 ,0 ,0			,(APTR)MENU_PREFERENCES },
 	{ NM_ITEM ,  STR_ID(MSG_MNMainiGameSettings)					, 0 ,0 ,0			,(APTR)MENU_SETTINGS },
-	{ NM_ITEM ,  STR_ID(MSG_MNlabel2GameRepositories)				, 0 ,0 ,0			,(APTR)MENU_REPOSITORIES },
-	{ NM_ITEM ,  NM_BARLABEL										, 0 ,0 ,0			,(APTR)0 },
 	{ NM_ITEM ,  STR_ID(MSG_MNMainMUISettings)						, 0 ,0 ,0			,(APTR)MENU_MUISETTINGS },
 
 	{ NM_END,NULL,0,0,0,NULL }
@@ -238,7 +236,7 @@ struct ObjApp *CreateApp(void)
 	APTR	MNMainBarLabel0, MNMainAbout;
 	APTR	MNMainBarLabel1, MNMainQuit, MNlabel2Game, MNMainProperties, MNMainIformation, MNMainOpenCurrentDir;
 	APTR	MNlabel2Tools, MNMainiGameSettings;
-	APTR	MNlabel2GameRepositories, MNMainBarLabel2, MNMainMUISettings;
+	APTR	MNMainMUISettings;
 #endif // ndef __morphos__
 
 	APTR	MNMainOpenList, MNMainSaveList, MNMainSaveListAs;
@@ -246,7 +244,7 @@ struct ObjApp *CreateApp(void)
 	// APTR	MNMainDelete;
 	APTR	GROUP_ROOT;
 	APTR	GR_Filter, LA_Filter, GR_main;
-	APTR	GROUP_ROOT_2, GR_Path, GR_ReposButtons, GROUP_ROOT_3;
+	APTR	GROUP_ROOT_3;
 	APTR	GR_AddGameTitle, LA_AddGameTitle, GR_AddGamePath, LA_AddGamePath;
 	APTR	GR_AddGameGenre, LA_AddGameGenre, Space_AddGame, GR_AddGameButtons;
 	APTR	GROUP_ROOT_4, GROUP_ROOT_Settings, GR_Settings;
@@ -260,7 +258,7 @@ struct ObjApp *CreateApp(void)
 	APTR	LA_HideSidepanel;
 	APTR	GR_SettingsButtons, Space_SettingsButtons1, Space_SettingsButtons2;
 
-	MakeStaticHook(MenuScanHook, scan_repositories);
+	MakeStaticHook(MenuScanHook, scan_collection);
 	MakeStaticHook(MenuShowHideHiddenHook, list_show_hidden);
 	MakeStaticHook(MenuPropertiesHook, slaveProperties);
 	MakeStaticHook(MenuItemInfoHook, getItemInformation);
@@ -276,9 +274,6 @@ struct ObjApp *CreateApp(void)
 	MakeStaticHook(GameClickHook, game_click);
 	MakeStaticHook(GenreClickHook, filter_change);
 	MakeStaticHook(NonWHDLoadOKHook, non_whdload_ok);
-	MakeStaticHook(RepoStopHook, repo_stop);
-	MakeStaticHook(RepoAddHook, repo_add);
-	MakeStaticHook(RepoRemoveHook, repo_remove);
 	MakeStaticHook(SettingFilterUseEnterChangedHook, setting_filter_use_enter_changed);
 	MakeStaticHook(SettingSaveStatsOnExitChangedHook, setting_save_stats_on_exit_changed);
 	MakeStaticHook(SettingSmartSpacesChangedHook, setting_smart_spaces_changed);
@@ -577,12 +572,6 @@ struct ObjApp *CreateApp(void)
 		MUIA_Menuitem_Title, GetMBString(MSG_MNMainiGameSettings),
 		End;
 
-	MNlabel2GameRepositories = MenuitemObject,
-		MUIA_Menuitem_Title, GetMBString(MSG_MNlabel2GameRepositories),
-		End;
-
-	MNMainBarLabel2 = MUI_MakeObject(MUIO_Menuitem, NM_BARLABEL, 0, 0, 0);
-
 	MNMainMUISettings = MenuitemObject,
 		MUIA_Menuitem_Title, GetMBString(MSG_MNMainMUISettings),
 		End;
@@ -590,8 +579,6 @@ struct ObjApp *CreateApp(void)
 	MNlabel2Tools = MenuitemObject,
 		MUIA_Menuitem_Title, GetMBString(MSG_MNlabel2Tools),
 		MUIA_Family_Child, MNMainiGameSettings,
-		MUIA_Family_Child, MNlabel2GameRepositories,
-		MUIA_Family_Child, MNMainBarLabel2,
 		MUIA_Family_Child, MNMainMUISettings,
 		End;
 
@@ -613,71 +600,6 @@ struct ObjApp *CreateApp(void)
 		MUIA_Window_ID, MAKE_ID('0', 'I', 'G', 'A'),
 		MUIA_Window_AppWindow, TRUE,
 		WindowContents, GROUP_ROOT,
-		End;
-
-	object->STR_PA_RepoPath = String("", 80);
-
-	object->PA_RepoPath = PopaslObject,
-		MUIA_HelpNode, "PA_RepoPath",
-		MUIA_Popasl_Type, ASL_FileRequest,
-		MUIA_Popstring_String, object->STR_PA_RepoPath,
-		MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
-		ASLFR_TitleText, GetMBString(MSG_SelectDir),
-		ASLFR_DrawersOnly, TRUE,
-		End;
-
-	object->BT_AddRepo = TextObject,
-		ButtonFrame,
-		MUIA_Weight, 30,
-		MUIA_Background, MUII_ButtonBack,
-		MUIA_Text_Contents, GetMBString(MSG_BT_AddRepo),
-		MUIA_Text_PreParse, "\033c",
-		MUIA_HelpNode, "BT_AddRepo",
-		MUIA_InputMode, MUIV_InputMode_RelVerify,
-		End;
-
-	GR_Path = GroupObject,
-		MUIA_HelpNode, "GR_Path",
-		MUIA_Group_Horiz, TRUE,
-		MUIA_Group_HorizSpacing, 5,
-		MUIA_Group_VertSpacing, 5,
-		Child, object->PA_RepoPath,
-		Child, object->BT_AddRepo,
-		End;
-
-	object->LV_GameRepositories = ListObject,
-		MUIA_Frame, MUIV_Frame_InputList,
-		End;
-
-	object->LV_GameRepositories = ListviewObject,
-		MUIA_HelpNode, "LV_GameRepositories",
-		MUIA_Listview_MultiSelect, MUIV_Listview_MultiSelect_None,
-		MUIA_Listview_List, object->LV_GameRepositories,
-		End;
-
-	object->BT_RemoveRepo = SimpleButton(GetMBString(MSG_BT_RemoveRepo));
-
-	object->BT_CloseRepoWindow = SimpleButton(GetMBString(MSG_BT_CloseRepoWindow));
-
-	GR_ReposButtons = GroupObject,
-		MUIA_HelpNode, "GR_ReposButtons",
-		MUIA_Group_Horiz, TRUE,
-		MUIA_Group_HorizSpacing, 5,
-		MUIA_Group_VertSpacing, 5,
-		Child, object->BT_RemoveRepo,
-		Child, object->BT_CloseRepoWindow,
-		End;
-
-	GROUP_ROOT_2 = GroupObject,
-		Child, GR_Path,
-		Child, object->LV_GameRepositories,
-		Child, GR_ReposButtons,
-		End;
-
-	object->WI_GameRepositories = WindowObject,
-		MUIA_Window_Title, GetMBString(MSG_WI_GameRepositories),
-		MUIA_Window_ID, MAKE_ID('2', 'I', 'G', 'A'),
-		WindowContents, GROUP_ROOT_2,
 		End;
 
 	LA_AddGameTitle = Label(GetMBString(MSG_LA_AddGameTitle));
@@ -1014,7 +936,6 @@ struct ObjApp *CreateApp(void)
 		MUIA_Application_DiskObject, GetDiskObject("PROGDIR:iGame"),
 		SubWindow, object->WI_MainWindow,
 		SubWindow, object->WI_Properties = getPropertiesWindow(object),
-		SubWindow, object->WI_GameRepositories,
 		SubWindow, object->WI_Collections = getCollectionsWindow(object),
 		SubWindow, object->WI_AddNonWHDLoad,
 		SubWindow, object->WI_About = getAboutWindow(object),
@@ -1170,64 +1091,6 @@ struct ObjApp *CreateApp(void)
 		MUIM_Window_SetCycleChain, object->STR_Filter,
 		object->LV_GamesList,
 		object->LV_GenresList,
-		0
-	);
-
-	DoMethod(object->WI_GameRepositories,
-		MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-		object->App,
-		2,
-		MUIM_CallHook, &RepoStopHook
-	);
-
-	DoMethod(object->WI_GameRepositories,
-		MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-		object->WI_GameRepositories,
-		3,
-		MUIM_Set, MUIA_Window_Open, FALSE
-	);
-
-	DoMethod(object->BT_AddRepo,
-		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->App,
-		2,
-		MUIM_CallHook, &RepoAddHook
-	);
-
-	DoMethod(object->BT_RemoveRepo,
-		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->App,
-		2,
-		MUIM_CallHook, &RepoStopHook
-	);
-
-	DoMethod(object->BT_RemoveRepo,
-		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->App,
-		2,
-		MUIM_CallHook, &RepoRemoveHook
-	);
-
-	DoMethod(object->BT_CloseRepoWindow,
-		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->App,
-		2,
-		MUIM_CallHook, &RepoStopHook
-	);
-
-	DoMethod(object->BT_CloseRepoWindow,
-		MUIM_Notify, MUIA_Pressed, FALSE,
-		object->WI_GameRepositories,
-		3,
-		MUIM_Set, MUIA_Window_Open, FALSE
-	);
-
-	DoMethod(object->WI_GameRepositories,
-		MUIM_Window_SetCycleChain, object->PA_RepoPath,
-		object->BT_AddRepo,
-		object->LV_GameRepositories,
-		object->BT_RemoveRepo,
-		object->BT_CloseRepoWindow,
 		0
 	);
 
@@ -1473,13 +1336,6 @@ struct ObjApp *CreateApp(void)
 	DoMethod(MNMainiGameSettings,
 		MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
 		object->WI_Settings,
-		3,
-		MUIM_Set, MUIA_Window_Open, TRUE
-	);
-
-	DoMethod(MNlabel2GameRepositories,
-		MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-		object->WI_GameRepositories,
 		3,
 		MUIM_Set, MUIA_Window_Open, TRUE
 	);

@@ -165,7 +165,7 @@ int main(int argc, char **argv)
 				break;
 
 			case MENU_SCAN:
-				scan_repositories();
+				scan_collection();
 				break;
 
 			case MENU_ADDGAME:
@@ -194,10 +194,6 @@ int main(int argc, char **argv)
 
 			case MENU_SETTINGS:
 				set(app->WI_Settings, MUIA_Window_Open, TRUE);
-				break;
-
-			case MENU_REPOSITORIES:
-				set(app->WI_GameRepositories, MUIA_Window_Open, TRUE);
 				break;
 
 			case MENU_COLLECTIONS_SETUP:

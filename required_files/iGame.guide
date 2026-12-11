@@ -197,7 +197,6 @@ If you would like more details about all the available menus and windows, visit 
 @{" Add a Game Window        " LINK "WINADDG" 0}
 @{" Settings Window          " LINK "WINSETS" 0}
 @{" Collections Window       " LINK "WINCOLL" 0}
-@{" Game Repositories Window " LINK "WINREPO" 0}
 @{" Properties Window        " LINK "WINPROP" 0}
 @{" Information Window       " LINK "WININFO" 0}
 
@@ -248,9 +247,6 @@ When you select "Open Game Dir", iGame will open a window on Workbench from the 
 @{u}Settings...@{uu}
 This menu opens the @{" Settings " LINK "WINSETS" 0} window, where you can configure how iGame will work for you, i.e. you can set the size of the screenshots etc…
 
-@{u}Game Repositories...@{uu}
-This menu opens the @{" Game Repositories " LINK "WINREPO" 0} window. This is the list of paths of iGame 2.x. Scanning does not use it anymore, as every collection has its own paths. It will be removed in a future version.
-
 @{u}MUI Setting...@{uu}
 This menu opens the MUI Settings window, where you can change the look of MUI components for iGame.
 
@@ -283,13 +279,6 @@ This window opens from the menu "Actions > Add a Game". This is useful in cases 
 From this window, you can set the "Title" of the game/demo, select the path on HD of the executable and set its "Genre".
 
 Click OK if you are fine with your selections so that this new entry will be saved on the list. Click on "Cancel" if you changed your mind.
-
-@ENDNODE
-@NODE "WINREPO" "Game Repositories Window..."
-@{lindent 3}
-This window opens from the menu item "Settings > Game Repositories". It holds the paths of iGame 2.x, saved in the repos.prefs file.
-
-Since iGame 3, the paths that are scanned are the ones of each @{" collection " LINK "COLL" 0}, which you set in the @{" Collections " LINK "WINCOLL" 0} window. The list of this window is not used for scanning anymore. It is kept only until the old paths are imported in a collection (see @{" Collections " LINK "COLL" 0}), and it will be removed in a future version.
 
 @ENDNODE
 @NODE "WINPROP" "Properties Window..."

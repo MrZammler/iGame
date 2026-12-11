@@ -53,14 +53,6 @@ struct ObjApp
 	APTR TX_PropertiesTooltypes;
 	APTR BT_PropertiesOK;
 	APTR BT_PropertiesCancel;
-	// Repositories Window
-	APTR WI_GameRepositories;
-	APTR PA_RepoPath;
-	APTR STR_PA_RepoPath;
-	APTR BT_AddRepo;
-	APTR LV_GameRepositories;
-	APTR BT_RemoveRepo;
-	APTR BT_CloseRepoWindow;
 	APTR WI_AddNonWHDLoad;
 	APTR STR_AddTitle;
 	APTR PA_AddGame;

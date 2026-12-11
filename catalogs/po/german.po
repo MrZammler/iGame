@@ -126,10 +126,6 @@ msgctxt "MSG_MNMainiGameSettings (//)"
 msgid "Settings..."
 msgstr "Einstellungen..."
 
-msgctxt "MSG_MNlabel2GameRepositories (//)"
-msgid "Repositories..."
-msgstr "Verzeichnisse..."
-
 msgctxt "MSG_MNMainMUISettings (//)"
 msgid "MUI Settings..."
 msgstr "MUI Einstellungen..."
@@ -185,22 +181,6 @@ msgstr "speichern"
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
 msgstr "Abbruch"
-
-msgctxt "MSG_WI_GameRepositories (//)"
-msgid "Game Repositories"
-msgstr "Spiel Verzeichnis"
-
-msgctxt "MSG_BT_AddRepo (//)"
-msgid "Add"
-msgstr "hinzufügen"
-
-msgctxt "MSG_BT_RemoveRepo (//)"
-msgid "Remove"
-msgstr "entfernen"
-
-msgctxt "MSG_BT_CloseRepoWindow (//)"
-msgid "Close"
-msgstr "schließen"
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
 msgid "Add a Game"
@@ -377,10 +357,6 @@ msgstr "Fehler beim Ausführen des ausgewählten Eintrags.\nBitte stellen Sie si
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
 msgstr "scannen [%s]. bitte warten..."
-
-msgctxt "MSG_CouldNotCreateReposFile (//)"
-msgid "Could not create repos.prefs file!"
-msgstr "Datei repos.prefs konnte nicht erstellt werden!"
 
 msgctxt "MSG_SelectGameFromList (//)"
 msgid "Please select an entry from the list."

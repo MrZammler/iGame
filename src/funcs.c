@@ -91,7 +91,6 @@ static LONG xget(Object *, ULONG);
 static void setLastScanBitfield(void);
 static void showDefaultScreenshot(void);
 
-repos_list *item_repos = NULL, *repos = NULL;
 igame_settings *current_settings = NULL;
 listFilters filters = {0};
 
@@ -264,55 +263,6 @@ igame_settings *load_settings(const char* filename)
 	return current_settings;
 }
 
-static void load_repos(const char* filename)
-{
-	const int buffer_size = 512;
-	STRPTR file_line = malloc(buffer_size * sizeof(char));
-
-	if (file_line == NULL)
-	{
-		msg_box((const char*)GetMBString(MSG_NotEnoughMemory));
-		return;
-	}
-
-	const BPTR fprepos = Open((CONST_STRPTR)filename, MODE_OLDFILE);
-	if (fprepos)
-	{
-		char *repo_path = malloc(sizeof(char) * MAX_PATH_SIZE);
-
-		while (FGets(fprepos, file_line, buffer_size))
-		{
-			if (file_line[strlen(file_line) - 1] == '\n') file_line[strlen(file_line) - 1] = '\0';
-			if (strlen(file_line) == 0)
-				break;
-
-			item_repos = (repos_list *)calloc(1, sizeof(repos_list));
-			item_repos->next = NULL;
-
-			getFullPath(file_line, repo_path);
-			strcpy(item_repos->repo, repo_path);
-
-			if (repos == NULL)
-			{
-				repos = item_repos;
-			}
-			else
-			{
-				item_repos->next = repos;
-				repos = item_repos;
-			}
-
-			DoMethod(app->LV_GameRepositories, MUIM_List_InsertSingle, item_repos->repo, 1, MUIV_List_Insert_Bottom);
-		}
-
-		free(repo_path);
-		Close(fprepos);
-	}
-
-	if (file_line)
-		free(file_line);
-}
-
 void populateGenresLists(void)
 {
 	if (!current_settings->hide_side_panel)
@@ -447,7 +397,6 @@ void app_start(void)
 	collection_update_window_title();
 	collection_menu_rebuild();
 
-	load_repos(DEFAULT_REPOS_FILE);
 	apply_settings();
 
 	if (current_settings->start_with_favorites)
@@ -1049,7 +998,7 @@ static BOOL examineFolder(char *path)
 	return success;
 }
 
-void scan_repositories(void)
+void scan_collection(void)
 {
 	const collection *col = getActiveCollection();
 	if (col && col->scan_paths)
@@ -1264,99 +1213,6 @@ void game_click(void)
 	}
 }
 
-/*
-* Adds a repository (path on the disk)
-* to the list of repositories
-*/
-void repo_add(void)
-{
-	int bufSize = sizeof(char) * MAX_PATH_SIZE;
-	char *buf = malloc(bufSize);
-	char* repo_path = NULL;
-	get(app->PA_RepoPath, MUIA_String_Contents, &repo_path);
-
-	if (repo_path && strlen(repo_path) != 0)
-	{
-		item_repos = (repos_list *)calloc(1, sizeof(repos_list));
-		item_repos->next = NULL;
-
-		if(repo_path[strlen(repo_path) - 1] == '/')
-		{
-			repo_path[strlen(repo_path) - 1] = '\0';
-		}
-
-		getFullPath(repo_path, buf);
-		strcpy(item_repos->repo, buf);
-		if (isPathOnAssign(repo_path))
-		{
-			strcpy(item_repos->repo, repo_path);
-		}
-
-		if (repos == NULL)
-			repos = item_repos;
-		else
-		{
-			item_repos->next = repos;
-			repos = item_repos;
-		}
-
-		DoMethod(app->LV_GameRepositories, MUIM_List_InsertSingle, item_repos->repo, 1, MUIV_List_Insert_Bottom);
-	}
-	free(buf);
-}
-
-void repo_remove(void)
-{
-	char *path = NULL;
-	DoMethod(app->LV_GameRepositories, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &path);
-
-	repos_list *prevRepo = NULL;
-	for (item_repos = repos; item_repos != NULL; item_repos = item_repos->next)
-	{
-		if (!strcmp(path, item_repos->repo))
-		{
-			if (prevRepo->repo)
-			{
-				prevRepo->next = item_repos->next;
-			}
-			else
-			{
-				repos = item_repos->next;
-			}
-			free(item_repos);
-			DoMethod(app->LV_GameRepositories, MUIM_List_Remove, MUIV_List_Remove_Active);
-			return;
-		}
-		prevRepo = item_repos;
-	}
-}
-
-/*
-* Writes the repositories to the repo.prefs file
-*/
-void repo_stop(void)
-{
-	const BPTR fprepos = Open((CONST_STRPTR)DEFAULT_REPOS_FILE, MODE_NEWFILE);
-	if (!fprepos)
-	{
-		msg_box((const char*)GetMBString(MSG_CouldNotCreateReposFile));
-	}
-	else
-	{
-		CONST_STRPTR repo_path = NULL;
-		for (int i = 0;; i++)
-		{
-			DoMethod(app->LV_GameRepositories, MUIM_List_GetEntry, i, &repo_path);
-			if (!repo_path)
-				break;
-
-			FPuts(fprepos, repo_path);
-			FPutC(fprepos, '\n');
-		}
-		Close(fprepos);
-	}
-}
-
 // Shows the Properties window populating the information fields
 void slaveProperties(void)
 {
@@ -1461,13 +1317,6 @@ void app_stop(void)
 	memset(&fname[0], 0, sizeof fname);
 	emptySlavesList();
 	emptyGenresList();
-
-	while (repos)
-	{
-		repos_list *next = repos->next;
-		free(repos);
-		repos = next;
-	}
 
 	if (current_settings)
 	{
