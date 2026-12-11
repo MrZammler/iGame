@@ -24,7 +24,12 @@
 #include <clib/alib_protos.h>
 #include <proto/muimaster.h>
 #include <proto/asl.h>
+
+#ifdef __morphos__
+#define SDI_TRAP_LIB
+#endif
 #include <SDI_hook.h>
+
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>

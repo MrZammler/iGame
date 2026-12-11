@@ -235,6 +235,7 @@ struct ObjApp *CreateApp(void)
 	APTR	MNlabel2Actions, MNlabelScan, MNMainAddnonWHDLoadgame, MNMainMenuShowHidehiddenentries;
 	APTR	MNMainBarLabel0, MNMainAbout;
 	APTR	MNMainBarLabel1, MNMainQuit, MNlabel2Game, MNMainProperties, MNMainIformation, MNMainOpenCurrentDir;
+	APTR	MNlabelCollections, MNCollectionsSetup, MNMainBarLabel2;
 	APTR	MNlabel2Tools, MNMainiGameSettings;
 	APTR	MNMainMUISettings;
 #endif // ndef __morphos__
@@ -259,6 +260,7 @@ struct ObjApp *CreateApp(void)
 	APTR	GR_SettingsButtons, Space_SettingsButtons1, Space_SettingsButtons2;
 
 	MakeStaticHook(MenuScanHook, scan_collection);
+	MakeStaticHook(MenuCollectionsSetupHook, collections_window_open);
 	MakeStaticHook(MenuShowHideHiddenHook, list_show_hidden);
 	MakeStaticHook(MenuPropertiesHook, slaveProperties);
 	MakeStaticHook(MenuItemInfoHook, getItemInformation);
@@ -474,6 +476,7 @@ struct ObjApp *CreateApp(void)
 	MNlabelScan = MenuitemObject,
 		MUIA_Menuitem_Title, GetMBString(MSG_MNlabelScan),
 		MUIA_Menuitem_Shortcut, MENU_SCANREPOS_HOTKEY,
+		MUIA_UserData, MENU_SCAN, // Used to find it, to enable/disable it
 		End;
 
 	MNMainAddnonWHDLoadgame = MenuitemObject,
@@ -517,7 +520,6 @@ struct ObjApp *CreateApp(void)
 
 	MNlabel2Actions = MenuitemObject,
 		MUIA_Menuitem_Title, GetMBString(MSG_MNlabel2Actions),
-		MUIA_Family_Child, MNlabelScan,
 		MUIA_Family_Child, MNMainAddnonWHDLoadgame,
 		MUIA_Family_Child, MNMainMenuShowHidehiddenentries,
 		/* MUIA_Family_Child, MNMainBarLabel5, */
@@ -568,6 +570,21 @@ struct ObjApp *CreateApp(void)
 		MUIA_Family_Child, MNMainOpenCurrentDir,
 		End;
 
+	MNCollectionsSetup = MenuitemObject,
+		MUIA_Menuitem_Title, GetMBString(MSG_MNCollectionsSetup),
+		End;
+
+	MNMainBarLabel2 = MUI_MakeObject(MUIO_Menuitem, NM_BARLABEL, 0, 0, 0);
+
+	// The items of the collections are added later by collection_menu_rebuild()
+	MNlabelCollections = MenuitemObject,
+		MUIA_Menuitem_Title, GetMBString(MSG_MNlabelCollections),
+		MUIA_UserData, MENU_COLLECTIONS, // Used to find it, to add the collections
+		MUIA_Family_Child, MNCollectionsSetup,
+		MUIA_Family_Child, MNlabelScan,
+		MUIA_Family_Child, MNMainBarLabel2,
+		End;
+
 	MNMainiGameSettings = MenuitemObject,
 		MUIA_Menuitem_Title, GetMBString(MSG_MNMainiGameSettings),
 		End;
@@ -585,6 +602,7 @@ struct ObjApp *CreateApp(void)
 	object->MN_MainMenu = MenustripObject,
 		MUIA_Family_Child, MNlabel2Actions,
 		MUIA_Family_Child, MNlabel2Game,
+		MUIA_Family_Child, MNlabelCollections,
 		MUIA_Family_Child, MNlabel2Tools,
 		End;
 #endif // ndef __morphos__
@@ -1282,6 +1300,13 @@ struct ObjApp *CreateApp(void)
 		object->App,
 		2,
 		MUIM_CallHook, &MenuScanHook
+	);
+
+	DoMethod(MNCollectionsSetup,
+		MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
+		object->App,
+		2,
+		MUIM_CallHook, &MenuCollectionsSetupHook
 	);
 
 	DoMethod(MNMainAddnonWHDLoadgame,

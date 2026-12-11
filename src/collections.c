@@ -21,6 +21,7 @@
 */
 
 #include <libraries/mui.h>
+#include <libraries/gadtools.h>
 #include <clib/alib_protos.h>
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -42,6 +43,12 @@
 #include "genresList.h"
 #include "fsfuncs.h"
 #include "strfuncs.h"
+
+/* Not in the MUI 3.8 headers (MUI 3.9+/4/5) */
+#ifndef MUIM_Menustrip_InitChange
+#define MUIM_Menustrip_InitChange 0x8042dcd9
+#define MUIM_Menustrip_ExitChange 0x8042ce4d
+#endif
 
 extern struct ObjApp* app;
 extern igame_settings *iGameSettings;
@@ -73,8 +80,8 @@ typedef struct snapEntry
 static snapEntry *snapshot = NULL;
 static BOOL snapshotActive = FALSE;
 
-/* The menu items hold a copy of the name, so they can be matched after a rename/remove */
-static APTR menuItems[MAX_MENU_COLLECTIONS];
+/* The menu items hold a copy of the name, so they can be matched after a rename/remove. Their ids are MENU_COLLECTION_ITEM_BASE + index */
+static struct NewMenu menuTable[MAX_MENU_COLLECTIONS + 2];
 static char menuTitles[MAX_MENU_COLLECTIONS][MAX_COLLECTION_NAME_SIZE + 1];
 static int menuCount = 0;
 
@@ -295,7 +302,11 @@ void collection_apply_csv_changes(void)
 	{
 		pendingCsv *next = pendingDeletes->next;
 		csv_path_from_prefix(pendingDeletes->name, old_path, sizeof(old_path));
+#ifdef __amigaos4__
+		Delete((CONST_STRPTR)old_path);
+#else
 		DeleteFile((CONST_STRPTR)old_path);
+#endif
 		free(pendingDeletes);
 		pendingDeletes = next;
 	}
@@ -619,7 +630,7 @@ void collection_update_window_title(void)
 	set(app->WI_MainWindow, MUIA_Window_Title, windowTitle);
 }
 
-static void collection_menu_update_checks(void)
+static void collection_menu_update_scan(void)
 {
 	const collection *active = getActiveCollection();
 
@@ -629,12 +640,12 @@ static void collection_menu_update_checks(void)
 	Object *scan = strip ? (Object *)DoMethod(strip, MUIM_FindUData, MENU_SCAN) : NULL;
 	if (scan)
 		set(scan, MUIA_Menuitem_Enabled, active != NULL && active->scan_paths != NULL);
-
-	for (int i = 0; i < menuCount; i++)
-		set(menuItems[i], MUIA_Menuitem_Checked, active && strcmp(menuTitles[i], active->name) == 0);
 }
 
-/* Rebuilds the collection items of the Collections menu (max MAX_MENU_COLLECTIONS) */
+/*
+ * Rebuilds the collection items of the Collections menu (max MAX_MENU_COLLECTIONS).
+ * They are radio items, made through a menu table like the rest of the items, and moved to the real menu.
+ */
 void collection_menu_rebuild(void)
 {
 	Object *strip = NULL;
@@ -646,33 +657,76 @@ void collection_menu_rebuild(void)
 	if (!menu)
 		return;
 
+	/* Items can only be added or removed in the exchange state, so MUI can relayout the menu afterwards.
+	   Older MUI versions don't know it and just return 0 */
+	const BOOL changing = DoMethod(strip, MUIM_Menustrip_InitChange);
+
 	for (int i = 0; i < menuCount; i++)
 	{
-		DoMethod(menu, MUIM_Family_Remove, menuItems[i]);
-		MUI_DisposeObject(menuItems[i]);
+		Object *item = (Object *)DoMethod(strip, MUIM_FindUData, MENU_COLLECTION_ITEM_BASE + i);
+		if (item)
+		{
+			DoMethod(menu, MUIM_Family_Remove, item);
+			MUI_DisposeObject(item);
+		}
 	}
 	menuCount = 0;
 
-	const collection *col = getCollectionsHead();
-	while (col && menuCount < MAX_MENU_COLLECTIONS)
+	const collection *active = getActiveCollection();
+	int count = 0;
+	for (const collection *col = getCollectionsHead(); col != NULL && count < MAX_MENU_COLLECTIONS; col = col->next)
 	{
-		strncpy(menuTitles[menuCount], col->name, MAX_COLLECTION_NAME_SIZE);
-		menuTitles[menuCount][MAX_COLLECTION_NAME_SIZE] = '\0';
-
-		menuItems[menuCount] = MenuitemObject,
-			MUIA_Menuitem_Title, menuTitles[menuCount],
-			MUIA_Menuitem_Checkit, TRUE,
-			MUIA_UserData, MENU_COLLECTION_ITEM_BASE + menuCount,
-			End;
-		if (!menuItems[menuCount])
-			break;
-
-		DoMethod(menu, MUIM_Family_AddTail, menuItems[menuCount]);
-		menuCount++;
-		col = col->next;
+		strncpy(menuTitles[count], col->name, MAX_COLLECTION_NAME_SIZE);
+		menuTitles[count][MAX_COLLECTION_NAME_SIZE] = '\0';
+		count++;
 	}
 
-	collection_menu_update_checks();
+	if (count > 0)
+	{
+		/* Bits of the items of the collections, to exclude each other (item numbers of the menu) */
+		const ULONG allBits = ((1UL << count) - 1) << MENU_COLLECTIONS_FIXED_ITEMS;
+
+		memset(menuTable, 0, sizeof(menuTable));
+		menuTable[0].nm_Type = NM_TITLE;
+		menuTable[0].nm_Label = (STRPTR)"Collections";
+		menuTable[0].nm_UserData = (APTR)(MENU_COLLECTION_ITEM_BASE + MAX_MENU_COLLECTIONS);
+
+		for (int i = 0; i < count; i++)
+		{
+			menuTable[i + 1].nm_Type = NM_ITEM;
+			menuTable[i + 1].nm_Label = (STRPTR)menuTitles[i];
+			menuTable[i + 1].nm_Flags = CHECKIT | (active && strcmp(menuTitles[i], active->name) == 0 ? CHECKED : 0);
+			menuTable[i + 1].nm_MutualExclude = allBits & ~(1UL << (MENU_COLLECTIONS_FIXED_ITEMS + i));
+			menuTable[i + 1].nm_UserData = (APTR)(MENU_COLLECTION_ITEM_BASE + i);
+		}
+		menuTable[count + 1].nm_Type = NM_END;
+
+		Object *tmpStrip = MUI_MakeObject(MUIO_MenustripNM, menuTable, 0);
+		if (tmpStrip)
+		{
+			Object *tmpMenu = (Object *)DoMethod(tmpStrip, MUIM_FindUData, MENU_COLLECTION_ITEM_BASE + MAX_MENU_COLLECTIONS);
+			if (tmpMenu)
+			{
+				DoMethod(tmpMenu, MUIM_Family_Transfer, menu);
+				menuCount = count;
+			}
+			MUI_DisposeObject(tmpStrip);
+		}
+
+		/* The items of the menu table return their id by themselves, but make sure of it */
+		for (int i = 0; i < menuCount; i++)
+		{
+			Object *item = (Object *)DoMethod(strip, MUIM_FindUData, MENU_COLLECTION_ITEM_BASE + i);
+			if (item)
+				DoMethod(item, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
+					app->App, 2, MUIM_Application_ReturnID, MENU_COLLECTION_ITEM_BASE + i);
+		}
+	}
+
+	collection_menu_update_scan();
+
+	if (changing)
+		DoMethod(strip, MUIM_Menustrip_ExitChange);
 }
 
 void collection_switch_by_menu_index(int index)
@@ -711,7 +765,7 @@ void collection_switch(collection *newCollection)
 	collection_reload_lists();
 
 	collection_update_window_title();
-	collection_menu_update_checks();
+	collection_menu_rebuild();
 
 	/* Unfreeze UI */
 	set(app->WI_MainWindow, MUIA_Window_Sleep, FALSE);

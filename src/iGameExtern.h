@@ -86,6 +86,7 @@
 #define MAX_WINDOW_TITLE_SIZE 25
 #define MAX_MENU_COLLECTIONS 25
 #define MENU_COLLECTION_ITEM_BASE 1000 // Return IDs of the collection menu items
+#define MENU_COLLECTIONS_FIXED_ITEMS 3 // Items of the Collections menu before the collections: Setup, Scan and a separator
 
 #ifndef MAKE_ID
 #define MAKE_ID(a,b,c,d) ((ULONG) (a)<<24 | (ULONG) (b)<<16 | (ULONG) (c)<<8 | (ULONG) (d))
