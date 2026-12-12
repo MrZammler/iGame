@@ -406,3 +406,6 @@ Lists
 MSG_LA_VisibleColumns (//)
 Visible columns in main list
 ;
+MSG_ERR_SaveFile (//)
+Could not save the file!
+;
