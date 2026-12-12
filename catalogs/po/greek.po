@@ -289,7 +289,7 @@ msgid "No Smart Spaces"
 msgstr "Χωρίς έξυπνα κενά"
 
 msgctxt "MSG_GR_MiscTitle (//)"
-msgid "Misc"
+msgid "Miscellaneous"
 msgstr "Περισσότερα"
 
 msgctxt "MSG_LA_SaveStatsOnExit (//)"

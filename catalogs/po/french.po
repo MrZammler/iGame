@@ -286,7 +286,7 @@ msgid "No Smart Spaces"
 msgstr "Pas d'espace auto"
 
 msgctxt "MSG_GR_MiscTitle (//)"
-msgid "Misc"
+msgid "Miscellaneous"
 msgstr "Divers"
 
 msgctxt "MSG_LA_SaveStatsOnExit (//)"

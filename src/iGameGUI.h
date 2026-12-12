@@ -76,6 +76,10 @@ struct ObjApp
 	APTR BT_SettingsSave;
 	APTR BT_SettingsUse;
 	APTR BT_SettingsCancel;
+	APTR LV_SettingsSections;
+	APTR GR_SettingsPages;
+	APTR GR_ScreenshotSize;
+	APTR GR_CustomSize;
 	CONST_STRPTR STR_TX_Status;
 	CONST_STRPTR STR_TX_PropertiesTimesPlayed;
 	CONST_STRPTR STR_TX_PropertiesSlavePath;
