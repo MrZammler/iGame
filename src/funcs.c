@@ -79,13 +79,14 @@
 extern struct ObjApp* app;
 extern struct Library *IconBase;
 extern char* executable_name;
+extern BOOL blockGuiGfx;
 
 /* global variables */
 char fname[255];
-BOOL sidepanelChanged = FALSE; // This is temporary until settings are revamped
 
 /* function definitions */
 static int get_cycle_index(Object *);
+static int get_radio_index(Object *);
 static void showSlavesList(void);
 static LONG xget(Object *, ULONG);
 static void setLastScanBitfield(void);
@@ -93,6 +94,9 @@ static void showDefaultScreenshot(void);
 
 igame_settings *current_settings = NULL;
 listFilters filters = {0};
+
+/* The screenshot that is shown now */
+static char prvScreenshot[MAX_PATH_SIZE];
 
 void setStatusText(char *text)
 {
@@ -129,16 +133,8 @@ static void apply_settings()
 	}
 
 	set(app->RA_TitlesFrom, MUIA_Radio_Active, current_settings->titles_from_dirs);
-	if (current_settings->titles_from_dirs)
-	{
-		set(app->CH_SmartSpaces, MUIA_Disabled, FALSE);
-		set(app->CH_SmartSpaces, MUIA_Selected, current_settings->no_smart_spaces);
-	}
-	else
-	{
-		set(app->CH_SmartSpaces, MUIA_Disabled, TRUE);
-		set(app->CH_SmartSpaces, MUIA_Disabled, TRUE);
-	}
+	set(app->CH_SmartSpaces, MUIA_Selected, current_settings->no_smart_spaces);
+	set(app->CH_SmartSpaces, MUIA_Disabled, !current_settings->titles_from_dirs);
 
 	set(app->CH_UseIgameDataTitle, MUIA_Selected, current_settings->useIgameDataTitle);
 	set(app->CH_SaveStatsOnExit, MUIA_Selected, current_settings->save_stats_on_exit);
@@ -265,13 +261,10 @@ igame_settings *load_settings(const char* filename)
 
 void populateGenresLists(void)
 {
-	if (!current_settings->hide_side_panel)
-	{
-		nnset(app->LV_GenresList, MUIA_List_Quiet, TRUE);
+	nnset(app->LV_GenresList, MUIA_List_Quiet, TRUE);
 
-		// Add Show All in genres list
-		DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, GetMBString(MSG_FilterShowAll), MUIV_List_Insert_Bottom);
-	}
+	// Add Show All in genres list
+	DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, GetMBString(MSG_FilterShowAll), MUIV_List_Insert_Bottom);
 
 	loadGenresFromFile();
 	addGenreInList(GetMBString(MSG_UnknownGenre));
@@ -282,10 +275,7 @@ void populateGenresLists(void)
 	int cnt = 0;
 	while (currPtr != NULL)
 	{
-		if (!current_settings->hide_side_panel)
-		{
-			DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, currPtr->title, MUIV_List_Insert_Bottom);
-		}
+		DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, currPtr->title, MUIV_List_Insert_Bottom);
 		app->GenresContent[cnt] = currPtr->title;
 
 		DoMethod(app->LV_WI_Information_Genre, MUIM_List_InsertSingle, currPtr->title, MUIV_List_Insert_Bottom);
@@ -299,11 +289,8 @@ void populateGenresLists(void)
 	app->GenresContent[cnt++] = NULL;
 
 	nnset(app->CY_AddGameGenre, MUIA_Cycle_Entries, app->GenresContent);
-	if (!current_settings->hide_side_panel)
-	{
-		nnset(app->LV_GenresList, MUIA_List_Active, MUIV_List_Active_Top);
-		nnset(app->LV_GenresList, MUIA_List_Quiet, FALSE);
-	}
+	nnset(app->LV_GenresList, MUIA_List_Active, MUIV_List_Active_Top);
+	nnset(app->LV_GenresList, MUIA_List_Quiet, FALSE);
 }
 
 static void populateChipsetList(void)
@@ -352,21 +339,18 @@ void collection_reload_lists(void)
 	emptyGenresList();
 	emptyChipsetList();
 
-	if (!current_settings->hide_side_panel)
-		DoMethod(app->LV_GenresList, MUIM_List_Clear);
+	DoMethod(app->LV_GenresList, MUIM_List_Clear);
 	DoMethod(app->LV_WI_Information_Genre, MUIM_List_Clear);
 
 	// Reset the filters to show all
 	nnset(app->STR_Filter, MUIA_String_Contents, "");
 	nnset(app->CY_FilterList, MUIA_Cycle_Active, GROUP_SHOWALL);
-	if (!current_settings->hide_side_panel)
-		nnset(app->CY_ChipsetList, MUIA_Cycle_Active, 0);
+	nnset(app->CY_ChipsetList, MUIA_Cycle_Active, 0);
 
 	loadActiveCollectionCSV();
 
 	populateGenresLists();
-	if (!current_settings->hide_side_panel)
-		populateChipsetList();
+	populateChipsetList();
 	filter_change();
 
 	showDefaultScreenshot();
@@ -417,11 +401,8 @@ void app_start(void)
 	set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
 	loadActiveCollectionCSV();
 
-	populateGenresLists(); // This calls the filter_change()
-	if (!current_settings->hide_side_panel)
-	{
-		populateChipsetList();
-	}
+	populateGenresLists();
+	populateChipsetList();
 	filter_change();
 	set(app->WI_MainWindow, MUIA_Window_Sleep, FALSE);
 	set(app->WI_MainWindow, MUIA_Window_ActiveObject, app->LV_GamesList);
@@ -1023,10 +1004,7 @@ void scan_collection(void)
 		showSlavesList();
 
 		// Clear the genres lists before populating them again
-		if (!current_settings->hide_side_panel)
-		{
-			DoMethod(app->LV_GenresList, MUIM_List_Clear);
-		}
+		DoMethod(app->LV_GenresList, MUIM_List_Clear);
 		DoMethod(app->LV_WI_Information_Genre, MUIM_List_Clear);
 		populateGenresLists();
 
@@ -1037,52 +1015,89 @@ void scan_collection(void)
 	}
 }
 
-static void applySidePanelChange(void)
+// Shows or hides the side panel and its screenshot, as the settings say, redrawing the window once
+static void applyMainWindowLayout(BOOL panelShown, BOOL shotShown, BOOL noGuiGfx, int width, int height)
 {
-	if (!current_settings->hide_side_panel)
+	const BOOL wantPanel = !current_settings->hide_side_panel;
+	const BOOL wantShot = !current_settings->hide_screenshots;
+	const BOOL panelChange = wantPanel != panelShown;
+	const BOOL shotChange = wantShot != shotShown ||
+		(wantShot && (current_settings->no_guigfx != noGuiGfx ||
+			current_settings->screenshot_width != width ||
+			current_settings->screenshot_height != height));
+
+	if (!panelChange && !shotChange)
+		return;
+
+	// The filters of a hidden side panel can't be seen, so they are dropped
+	BOOL filtersReset = FALSE;
+	if (panelChange && !wantPanel && (filters.showGenre[0] != '\0' || filters.showChipset[0] != '\0'))
 	{
-		DoMethod(app->GR_sidepanel, MUIM_Group_InitChange);
+		nnset(app->LV_GenresList, MUIA_List_Active, MUIV_List_Active_Top);
+		nnset(app->CY_ChipsetList, MUIA_Cycle_Active, 0);
+		filtersReset = TRUE;
+	}
+
+	DoMethod(app->GR_main, MUIM_Group_InitChange);
+
+	if (shotChange)
+	{
+		// Only a side panel that is in the window needs to be told about the changes
+		if (panelShown)
+			DoMethod(app->GR_sidepanel, MUIM_Group_InitChange);
+
 		DoMethod(app->GR_sidepanel, OM_REMMEMBER, app->Space_Sidepanel);
 		DoMethod(app->GR_sidepanel, OM_REMMEMBER, app->CY_ChipsetList);
 		DoMethod(app->GR_sidepanel, OM_REMMEMBER, app->LV_GenresList);
 
-		if (!current_settings->hide_screenshots) {
-			if (current_settings->no_guigfx) {
-				app->IM_GameImage_0 = MUI_NewObject(Dtpic_Classname,
-					MUIA_Dtpic_Name, DEFAULT_SCREENSHOT_FILE,
-					MUIA_Frame, MUIV_Frame_ImageButton,
-				TAG_DONE);
-			}
-			else {
-				app->IM_GameImage_0 = GuigfxObject,
-					MUIA_Guigfx_FileName, DEFAULT_SCREENSHOT_FILE,
-					MUIA_Guigfx_Quality, MUIV_Guigfx_Quality_Best,
-					MUIA_Guigfx_ScaleMode, NISMF_SCALEFREE | NISMF_KEEPASPECT_PICTURE,
-					MUIA_Frame, MUIV_Frame_ImageButton,
-					MUIA_FixHeight, current_settings->screenshot_height,
-					MUIA_FixWidth, current_settings->screenshot_width,
-				End;
-			}
-
-			DoMethod(app->GR_sidepanel, OM_REMMEMBER, app->GR_spacedScreenshot);
-			app->GR_spacedScreenshot = HGroup, MUIA_Group_Spacing, 0,
-				Child, HSpace(0),
-				Child, app->IM_GameImage_0,
-				Child, HSpace(0),
-				End;
-			DoMethod(app->GR_sidepanel, OM_ADDMEMBER, app->GR_spacedScreenshot);
-		}
-		else
+		if (app->GR_spacedScreenshot)
 		{
 			DoMethod(app->GR_sidepanel, OM_REMMEMBER, app->GR_spacedScreenshot);
+			MUI_DisposeObject(app->GR_spacedScreenshot);
+			app->GR_spacedScreenshot = NULL;
+			app->IM_GameImage_0 = NULL;
+			app->IM_GameImage_1 = NULL;
+		}
+
+		if (wantShot)
+		{
+			createScreenshotGroup(app);
+			DoMethod(app->GR_sidepanel, OM_ADDMEMBER, app->GR_spacedScreenshot);
 		}
 
 		DoMethod(app->GR_sidepanel, OM_ADDMEMBER, app->Space_Sidepanel);
 		DoMethod(app->GR_sidepanel, OM_ADDMEMBER, app->CY_ChipsetList);
 		DoMethod(app->GR_sidepanel, OM_ADDMEMBER, app->LV_GenresList);
-		DoMethod(app->GR_sidepanel, MUIM_Group_ExitChange);
+
+		if (panelShown)
+			DoMethod(app->GR_sidepanel, MUIM_Group_ExitChange);
+
+		// The new group shows the default image
+		prvScreenshot[0] = '\0';
 	}
-	sidepanelChanged = FALSE;
+
+	if (panelChange)
+	{
+		if (wantPanel)
+		{
+			DoMethod(app->GR_main, OM_ADDMEMBER, app->BL_Balance);
+			DoMethod(app->GR_main, OM_ADDMEMBER, app->GR_sidepanel);
+		}
+		else
+		{
+			DoMethod(app->GR_main, OM_REMMEMBER, app->GR_sidepanel);
+			DoMethod(app->GR_main, OM_REMMEMBER, app->BL_Balance);
+		}
+	}
+
+	DoMethod(app->GR_main, MUIM_Group_ExitChange);
+
+	if (filtersReset)
+		filter_change();
+
+	// Show the screenshot of the selected game again
+	if (shotChange && wantShot)
+		game_click();
 }
 
 static void replaceScreenshot(void)
@@ -1105,8 +1120,6 @@ static void replaceScreenshot(void)
 
 static void show_screenshot(STRPTR screenshot_path)
 {
-	static char prvScreenshot[MAX_PATH_SIZE];
-
 	if (strcmp(screenshot_path, prvScreenshot))
 	{
 		if (current_settings->no_guigfx)
@@ -1389,106 +1402,87 @@ static int get_radio_index(Object* obj)
 	return index;
 }
 
-void setting_filter_use_enter_changed(void)
-{
-	current_settings->filter_use_enter = (BOOL)xget(app->CH_FilterUseEnter, MUIA_Selected);
-}
-
-void setting_save_stats_on_exit_changed(void)
-{
-	current_settings->save_stats_on_exit = (BOOL)xget(app->CH_SaveStatsOnExit, MUIA_Selected);
-}
-
-void setting_smart_spaces_changed(void)
-{
-	current_settings->no_smart_spaces = (BOOL)xget(app->CH_SmartSpaces, MUIA_Selected);
-}
-
-void settingUseIgameDataTitleChanged(void)
-{
-	current_settings->useIgameDataTitle = (BOOL)xget(app->CH_UseIgameDataTitle, MUIA_Selected);
-}
-
 void setting_titles_from_changed(void)
 {
-	const int index = get_radio_index(app->RA_TitlesFrom);
-
 	// Index=0 -> Titles from Slaves
 	// Index=1 -> Titles from Dirs
-	current_settings->titles_from_dirs = index;
-
-	if (index == 1)
-		set(app->CH_SmartSpaces, MUIA_Disabled, FALSE);
-	else
-		set(app->CH_SmartSpaces, MUIA_Disabled, TRUE);
-}
-
-void setting_hide_screenshot_changed(void)
-{
-	current_settings->hide_screenshots = (BOOL)xget(app->CH_Screenshots, MUIA_Selected);
-	sidepanelChanged = TRUE;
-}
-
-void setting_no_guigfx_changed(void)
-{
-	current_settings->no_guigfx = (BOOL)xget(app->CH_NoGuiGfx, MUIA_Selected);
+	// Smart spaces only matter for the titles from the directories
+	set(app->CH_SmartSpaces, MUIA_Disabled, get_radio_index(app->RA_TitlesFrom) != 1);
 }
 
 void setting_screenshot_size_changed(void)
 {
-	const int index = get_cycle_index(app->CY_ScreenshotSize);
-
 	// Index=0 -> 160x128
 	// Index=1 -> 320x256
 	// Index=2 -> Custom size
+	const BOOL custom = get_cycle_index(app->CY_ScreenshotSize) == 2;
 
-	if (index == 0)
-	{
-		set(app->STR_Width, MUIA_Disabled, TRUE);
-		set(app->STR_Height, MUIA_Disabled, TRUE);
-		current_settings->screenshot_width = 160;
-		current_settings->screenshot_height = 128;
-		return;
-	}
-
-	if (index == 1)
-	{
-		set(app->STR_Width, MUIA_Disabled, TRUE);
-		set(app->STR_Height, MUIA_Disabled, TRUE);
-		current_settings->screenshot_width = 320;
-		current_settings->screenshot_height = 256;
-		return;
-	}
-
-	if (index == 2)
-	{
-		set(app->STR_Width, MUIA_Disabled, FALSE);
-		set(app->STR_Height, MUIA_Disabled, FALSE);
-	}
+	set(app->STR_Width, MUIA_Disabled, !custom);
+	set(app->STR_Height, MUIA_Disabled, !custom);
 }
 
+// Takes the values of the settings window, applies them to the main window and closes the window
 void settings_use(void)
 {
 	if (current_settings == NULL)
 		return;
 
-	const int index = get_cycle_index(app->CY_ScreenshotSize);
-	if (index == 2)
+	// What the main window shows now
+	const BOOL panelShown = !current_settings->hide_side_panel;
+	const BOOL shotShown = !current_settings->hide_screenshots;
+	const BOOL noGuiGfx = current_settings->no_guigfx;
+	const int width = current_settings->screenshot_width;
+	const int height = current_settings->screenshot_height;
+
+	current_settings->filter_use_enter = (BOOL)xget(app->CH_FilterUseEnter, MUIA_Selected);
+	current_settings->save_stats_on_exit = (BOOL)xget(app->CH_SaveStatsOnExit, MUIA_Selected);
+	current_settings->no_smart_spaces = (BOOL)xget(app->CH_SmartSpaces, MUIA_Selected);
+	current_settings->titles_from_dirs = get_radio_index(app->RA_TitlesFrom);
+	current_settings->useIgameDataTitle = (BOOL)xget(app->CH_UseIgameDataTitle, MUIA_Selected);
+	current_settings->hide_screenshots = (BOOL)xget(app->CH_Screenshots, MUIA_Selected);
+	current_settings->hide_side_panel = (BOOL)xget(app->CH_HideSidepanel, MUIA_Selected);
+	current_settings->start_with_favorites = (BOOL)xget(app->CH_StartWithFavorites, MUIA_Selected);
+
+	// Without the GuiGfx libraries it can't be turned on
+	current_settings->no_guigfx = blockGuiGfx ? TRUE : (BOOL)xget(app->CH_NoGuiGfx, MUIA_Selected);
+
+	// Index=0 -> 160x128, Index=1 -> 320x256, Index=2 -> Custom size
+	const int sizeIndex = get_cycle_index(app->CY_ScreenshotSize);
+	if (sizeIndex == 0)
 	{
-		char *width = NULL;
-		char *height = NULL;
+		current_settings->screenshot_width = 160;
+		current_settings->screenshot_height = 128;
+	}
+	else if (sizeIndex == 1)
+	{
+		current_settings->screenshot_width = 320;
+		current_settings->screenshot_height = 256;
+	}
+	else
+	{
+		char *customWidth = NULL;
+		char *customHeight = NULL;
 
-		get(app->STR_Width, MUIA_String_Contents, &width);
-		get(app->STR_Height, MUIA_String_Contents, &height);
+		get(app->STR_Width, MUIA_String_Contents, &customWidth);
+		get(app->STR_Height, MUIA_String_Contents, &customHeight);
 
-		current_settings->screenshot_width = atoi(width);
-		current_settings->screenshot_height = atoi(height);
+		current_settings->screenshot_width = atoi(customWidth);
+		current_settings->screenshot_height = atoi(customHeight);
 	}
 
-	if (sidepanelChanged)
-		applySidePanelChange();
+	applyMainWindowLayout(panelShown, shotShown, noGuiGfx, width, height);
 
 	set(app->WI_Settings, MUIA_Window_Open, FALSE);
+}
+
+// Opens the settings window, showing the settings that are applied now
+void settings_window_open(void)
+{
+	// If it is already open, the user might be in the middle of changes
+	if (!xget(app->WI_Settings, MUIA_Window_Open))
+		apply_settings();
+
+	set(app->WI_Settings, MUIA_Window_Open, TRUE);
 }
 
 void settings_save(void)
@@ -1560,16 +1554,6 @@ void settings_write(void)
 
 	if (file_line)
 		free(file_line);
-}
-
-void setting_hide_side_panel_changed(void)
-{
-	current_settings->hide_side_panel = (BOOL)xget(app->CH_HideSidepanel, MUIA_Selected);
-}
-
-void setting_start_with_favorites_changed(void)
-{
-	current_settings->start_with_favorites = (BOOL)xget(app->CH_StartWithFavorites, MUIA_Selected);
 }
 
 void msg_box(const char* msg)
@@ -1984,10 +1968,7 @@ void saveItemInformation(void)
 	genresList *newGenrePtr = addGenreInList(buf);
 	if (newGenrePtr != NULL)
 	{
-		if (!current_settings->hide_side_panel)
-		{
-			DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, newGenrePtr->title, MUIV_List_Insert_Sorted);
-		}
+		DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, newGenrePtr->title, MUIV_List_Insert_Sorted);
 		DoMethod(app->LV_WI_Information_Genre, MUIM_List_InsertSingle, newGenrePtr->title, MUIV_List_Insert_Sorted);
 	}
 

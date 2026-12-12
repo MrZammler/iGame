@@ -336,13 +336,13 @@ The "Save stats on exit" checkbox enables the save of the statistics (i.e. times
 
 The "Use enter to filter" checkbox changes the filter field on the main window to be initiated when you press the enter key. By default, as soon as you type something in this field, the filtering of the games list happens in real-time. On slow machines, this might be slow.
 
-The "Hide side panel" checkbox, if selected, hides the right side of the main window. This is useful if you don't need the screenshots and the filtering of the entries list by the options of the "Genres" list. This change requires restarting iGame to be applied.
+The "Hide side panel" checkbox, if selected, hides the right side of the main window. This is useful if you don't need the screenshots and the filtering of the entries list by the options of the "Genres" list. The main window changes as soon as you click "Save" or "Use". If the genre or chipset filters were set, they are reset when the side panel gets hidden.
 
 "Display favourites on start" checkbox, if selected, iGame starts showing the games that are marked as "Favourite". This is useful when you have a big collection of games, but you would like to start with your favourites ones, to select something for fast gaming.
 
 The "Save" button saves the settings of all the sections in the configuration file.
-The "Use" button applies the settings, except the ones that require restart iGame, as mentioned above, but if you close iGame, those changes are lost.
-The "Cancel" button closes the window and forgets the changes you did.
+The "Use" button applies the settings and closes the window, but if you close iGame, those changes are lost. The main window is updated once, even if you changed the side panel and the screenshots together, including the GuiGfx and screenshot size options.
+The "Cancel" button, or closing the window, forgets all the changes you did in it.
 
 @ENDNODE
 @NODE "COLL" "Collections"

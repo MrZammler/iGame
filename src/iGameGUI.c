@@ -209,6 +209,33 @@ HOOKPROTONHNO(CompareLI_TextFunc, LONG, struct NList_CompareMessage *ncm)
 MakeHook(CompareLI_TextHook, CompareLI_TextFunc);
 
 
+/* Makes the group with the screenshot of the side panel, showing the default image */
+void createScreenshotGroup(struct ObjApp *object)
+{
+	if (current_settings->no_guigfx) {
+		object->IM_GameImage_0 = MUI_NewObject(Dtpic_Classname,
+			MUIA_Dtpic_Name, DEFAULT_SCREENSHOT_FILE,
+			MUIA_Frame, MUIV_Frame_ImageButton,
+		TAG_DONE);
+	}
+	else {
+		object->IM_GameImage_0 = GuigfxObject,
+			MUIA_Guigfx_FileName, DEFAULT_SCREENSHOT_FILE,
+			MUIA_Guigfx_Quality, MUIV_Guigfx_Quality_Best,
+			MUIA_Guigfx_ScaleMode, NISMF_SCALEFREE | NISMF_KEEPASPECT_PICTURE,
+			MUIA_Frame, MUIV_Frame_ImageButton,
+			MUIA_FixHeight, current_settings->screenshot_height,
+			MUIA_FixWidth, current_settings->screenshot_width,
+		End;
+	}
+
+	object->GR_spacedScreenshot = HGroup, MUIA_Group_Spacing, 0,
+		Child, HSpace(0),
+		Child, object->IM_GameImage_0,
+		Child, HSpace(0),
+		End;
+}
+
 struct ObjApp *CreateApp(void)
 {
 	struct ObjApp *object;
@@ -244,7 +271,7 @@ struct ObjApp *CreateApp(void)
 	// APTR	MNMainMenuDuplicate;
 	// APTR	MNMainDelete;
 	APTR	GROUP_ROOT;
-	APTR	GR_Filter, LA_Filter, GR_main;
+	APTR	GR_Filter, LA_Filter;
 	APTR	GROUP_ROOT_3;
 	APTR	GR_AddGameTitle, LA_AddGameTitle, GR_AddGamePath, LA_AddGamePath;
 	APTR	GR_AddGameGenre, LA_AddGameGenre, Space_AddGame, GR_AddGameButtons;
@@ -252,6 +279,7 @@ struct ObjApp *CreateApp(void)
 
 	MakeStaticHook(MenuScanHook, scan_collection);
 	MakeStaticHook(MenuCollectionsSetupHook, collections_window_open);
+	MakeStaticHook(MenuSettingsHook, settings_window_open);
 	MakeStaticHook(MenuShowHideHiddenHook, list_show_hidden);
 	MakeStaticHook(MenuPropertiesHook, slaveProperties);
 	MakeStaticHook(MenuItemInfoHook, getItemInformation);
@@ -335,97 +363,71 @@ struct ObjApp *CreateApp(void)
 		MUIA_Cycle_Entries, object->CY_FilterListContent,
 		End;
 
-	if (!current_settings->hide_side_panel)
-	{
-		if (!current_settings->hide_screenshots) {
+	/* The side panel is always made, so it can be shown or hidden while iGame runs */
+	if (!current_settings->hide_screenshots)
+		createScreenshotGroup(object);
 
-			if (current_settings->no_guigfx) {
-				object->IM_GameImage_0 = MUI_NewObject(Dtpic_Classname,
-					MUIA_Dtpic_Name, DEFAULT_SCREENSHOT_FILE,
-					MUIA_Frame, MUIV_Frame_ImageButton,
-				TAG_DONE);
-			}
-			else {
-				object->IM_GameImage_0 = GuigfxObject,
-					MUIA_Guigfx_FileName, DEFAULT_SCREENSHOT_FILE,
-					MUIA_Guigfx_Quality, MUIV_Guigfx_Quality_Best,
-					MUIA_Guigfx_ScaleMode, NISMF_SCALEFREE | NISMF_KEEPASPECT_PICTURE,
-					MUIA_Frame, MUIV_Frame_ImageButton,
-					MUIA_FixHeight, current_settings->screenshot_height,
-					MUIA_FixWidth, current_settings->screenshot_width,
-				End;
-			}
+	object->Space_Sidepanel = VSpace(1);
 
-			object->GR_spacedScreenshot = HGroup, MUIA_Group_Spacing, 0,
-				Child, HSpace(0),
-				Child, object->IM_GameImage_0,
-				Child, HSpace(0),
-				End;
-		}
+	object->CY_ChipsetList = CycleObject,
+		MUIA_HelpNode, "CY_ChipsetList",
+		MUIA_Frame, MUIV_Frame_Button,
+		MUIA_Cycle_Entries, object->CY_ChipsetListContent,
+		End;
 
-		object->Space_Sidepanel = VSpace(1);
+	object->LV_GenresList = ListObject,
+		MUIA_Frame, MUIV_Frame_InputList,
+		End;
 
-		object->CY_ChipsetList = CycleObject,
-			MUIA_HelpNode, "CY_ChipsetList",
-			MUIA_Frame, MUIV_Frame_Button,
-			MUIA_Cycle_Entries, object->CY_ChipsetListContent,
-			End;
+	object->LV_GenresList = ListviewObject,
+		MUIA_HelpNode, "LV_GenresList",
+		MUIA_Listview_List, object->LV_GenresList,
+		End;
 
-		object->LV_GenresList = ListObject,
-			MUIA_Frame, MUIV_Frame_InputList,
-			End;
+	if (!current_settings->hide_screenshots) {
 
-		object->LV_GenresList = ListviewObject,
-			MUIA_HelpNode, "LV_GenresList",
-			MUIA_Listview_List, object->LV_GenresList,
-			End;
-
-		if (!current_settings->hide_screenshots) {
-
-			object->GR_sidepanel = GroupObject,
-				MUIA_HelpNode, "GR_sidepanel",
-				MUIA_Weight, 100,
-				Child, object->GR_spacedScreenshot,
-				Child, object->Space_Sidepanel,
-				Child, object->CY_ChipsetList,
-				Child, object->LV_GenresList,
-				End;
-		}
-		else {
-
-			object->GR_sidepanel = GroupObject,
-				MUIA_HelpNode, "GR_sidepanel",
-				MUIA_Weight, 100,
-				Child, object->Space_Sidepanel,
-				Child, object->CY_ChipsetList,
-				Child, object->LV_GenresList,
-				End;
-		}
-
-		object->GR_leftpanel = GroupObject,
-			MUIA_HelpNode, "GR_leftpanel",
-			Child, object->CY_FilterList,
-			Child, object->LV_GamesList,
-			End;
-
-		GR_main = GroupObject,
-			MUIA_HelpNode, "GR_main",
-			MUIA_Group_Horiz, TRUE,
-			Child, object->GR_leftpanel,
-			Child, BalanceObject,
-				MUIA_CycleChain, 1,
-				MUIA_ObjectID, MAKE_ID('B', 'A', 'L', 0),
-				End,
-			Child, object->GR_sidepanel,
+		object->GR_sidepanel = GroupObject,
+			MUIA_HelpNode, "GR_sidepanel",
+			MUIA_Weight, 100,
+			Child, object->GR_spacedScreenshot,
+			Child, object->Space_Sidepanel,
+			Child, object->CY_ChipsetList,
+			Child, object->LV_GenresList,
 			End;
 	}
-	else
-	{
-		GR_main = GroupObject,
-			MUIA_HelpNode, "GR_main",
-			Child, object->CY_FilterList,
-			Child, object->LV_GamesList,
+	else {
+
+		object->GR_sidepanel = GroupObject,
+			MUIA_HelpNode, "GR_sidepanel",
+			MUIA_Weight, 100,
+			Child, object->Space_Sidepanel,
+			Child, object->CY_ChipsetList,
+			Child, object->LV_GenresList,
 			End;
+	}
+
+	object->GR_leftpanel = GroupObject,
+		MUIA_HelpNode, "GR_leftpanel",
+		Child, object->CY_FilterList,
+		Child, object->LV_GamesList,
+		End;
+
+	object->BL_Balance = BalanceObject,
+		MUIA_CycleChain, 1,
+		MUIA_ObjectID, MAKE_ID('B', 'A', 'L', 0),
+		End;
+
+	object->GR_main = GroupObject,
+		MUIA_HelpNode, "GR_main",
+		MUIA_Group_Horiz, TRUE,
+		Child, object->GR_leftpanel,
+		End;
+
+	/* When hidden, the side panel and its balance wait unattached until the user shows them */
+	if (!current_settings->hide_side_panel)
+	{
+		DoMethod(object->GR_main, OM_ADDMEMBER, object->BL_Balance);
+		DoMethod(object->GR_main, OM_ADDMEMBER, object->GR_sidepanel);
 	}
 
 	object->TX_Status = TextObject,
@@ -438,7 +440,7 @@ struct ObjApp *CreateApp(void)
 		MUIA_Group_HorizSpacing, 5,
 		MUIA_Group_VertSpacing, 5,
 		Child, GR_Filter,
-		Child, GR_main,
+		Child, object->GR_main,
 		Child, object->TX_Status,
 		End;
 
@@ -951,9 +953,9 @@ struct ObjApp *CreateApp(void)
 
 	DoMethod(MNMainiGameSettings,
 		MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-		object->WI_Settings,
-		3,
-		MUIM_Set, MUIA_Window_Open, TRUE
+		object->App,
+		2,
+		MUIM_CallHook, &MenuSettingsHook
 	);
 
 	DoMethod(MNMainMUISettings,
@@ -975,6 +977,15 @@ void DisposeApp(struct ObjApp * object)
 			MUIM_Application_Save,
 			MUIV_Application_Save_ENVARC
 		);
+
+		/* A hidden side panel is not part of the window, so it is not disposed with it */
+		Object *parent = NULL;
+		get(object->GR_sidepanel, MUIA_Parent, &parent);
+		if (!parent)
+		{
+			MUI_DisposeObject(object->GR_sidepanel);
+			MUI_DisposeObject(object->BL_Balance);
+		}
 
 		MUI_DisposeObject(object->App);
 		FreeVec(object);

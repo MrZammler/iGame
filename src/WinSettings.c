@@ -221,18 +221,10 @@ APTR getSettingsWindow(struct ObjApp *object)
 
 void setSettingsWindowMethods(struct ObjApp *object)
 {
-	MakeStaticHook(SettingFilterUseEnterChangedHook, setting_filter_use_enter_changed);
-	MakeStaticHook(SettingSaveStatsOnExitChangedHook, setting_save_stats_on_exit_changed);
-	MakeStaticHook(SettingSmartSpacesChangedHook, setting_smart_spaces_changed);
 	MakeStaticHook(SettingTitlesFromChangedHook, setting_titles_from_changed);
-	MakeStaticHook(SettingHideScreenshotChangedHook, setting_hide_screenshot_changed);
-	MakeStaticHook(SettingNoGuiGfxChangedHook, setting_no_guigfx_changed);
 	MakeStaticHook(SettingScreenshotSizeChangedHook, setting_screenshot_size_changed);
 	MakeStaticHook(SettingsSaveHook, settings_save);
-	MakeStaticHook(SettingHideSidePanelChangedHook, setting_hide_side_panel_changed);
-	MakeStaticHook(SettingStartWithFavoritesChangedHook, setting_start_with_favorites_changed);
 	MakeStaticHook(SettingsUseHook, settings_use);
-	MakeStaticHook(SettingUseIgameDataTitleHook, settingUseIgameDataTitleChanged);
 
 	DoMethod(object->WI_Settings,
 		MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
@@ -247,13 +239,6 @@ void setSettingsWindowMethods(struct ObjApp *object)
 		object->GR_SettingsPages,
 		3,
 		MUIM_Set, MUIA_Group_ActivePage, MUIV_TriggerValue
-	);
-
-	DoMethod(object->CH_Screenshots,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingHideScreenshotChangedHook
 	);
 
 	DoMethod(object->CH_Screenshots,
@@ -277,13 +262,6 @@ void setSettingsWindowMethods(struct ObjApp *object)
 		MUIM_Set, MUIA_Disabled, FALSE
 	);
 
-	DoMethod(object->CH_NoGuiGfx,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingNoGuiGfxChangedHook
-	);
-
 	DoMethod(object->CY_ScreenshotSize,
 		MUIM_Notify, MUIA_Cycle_Active, MUIV_EveryTime,
 		object->App,
@@ -296,48 +274,6 @@ void setSettingsWindowMethods(struct ObjApp *object)
 		object->App,
 		2,
 		MUIM_CallHook, &SettingTitlesFromChangedHook
-	);
-
-	DoMethod(object->CH_SmartSpaces,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingSmartSpacesChangedHook
-	);
-
-	DoMethod(object->CH_UseIgameDataTitle,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingUseIgameDataTitleHook
-	);
-
-	DoMethod(object->CH_SaveStatsOnExit,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingSaveStatsOnExitChangedHook
-	);
-
-	DoMethod(object->CH_FilterUseEnter,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingFilterUseEnterChangedHook
-	);
-
-	DoMethod(object->CH_HideSidepanel,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingHideSidePanelChangedHook
-	);
-
-	DoMethod(object->CH_StartWithFavorites,
-		MUIM_Notify, MUIA_Selected, MUIV_EveryTime,
-		object->App,
-		2,
-		MUIM_CallHook, &SettingStartWithFavoritesChangedHook
 	);
 
 	DoMethod(object->BT_SettingsSave,

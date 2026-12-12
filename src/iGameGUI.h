@@ -35,7 +35,9 @@ struct ObjApp
 	APTR WI_MainWindow;
 	APTR MN_MainMenu;
 	APTR STR_Filter;
+	APTR GR_main;
 	APTR GR_leftpanel;
+	APTR BL_Balance;
 	APTR GR_sidepanel;
 	APTR GR_spacedScreenshot;
 	APTR IM_GameImage_0;
@@ -132,6 +134,8 @@ struct ObjApp
 
 struct ObjApp *CreateApp(void);
 void DisposeApp(struct ObjApp *);
+
+void createScreenshotGroup(struct ObjApp *);
 
 BOOL checkImageDatatype(STRPTR);
 
