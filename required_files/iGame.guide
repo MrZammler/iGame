@@ -230,7 +230,7 @@ If you select "Scan Collection", iGame will scan the paths of the selected colle
 Under a separator, all your collections are listed, with a check mark on the selected one. Select another to switch to it. Only the first 25 collections are shown in this menu. More about switching in the @{" Collections " LINK "COLL" 0} section.
 
 @{lindent 3}
-@{b}Game@{ub}
+@{b}Selection@{ub}
 @{lindent 6}
 @{u}Properties...@{uu}
 This menu opens the @{" Properties " LINK "WINPROP" 0} window, where you can set the icon properties. If no entry is selected, an error message is shown.
@@ -238,8 +238,8 @@ This menu opens the @{" Properties " LINK "WINPROP" 0} window, where you can set
 @{u}Information...@{uu}
 This menu opens the @{" Information " LINK "WININFO" 0} window, where you can set more information for the selected entry, like the category, set it as favourite etc. If no entry is selected, an error message is shown.
 
-@{u}Open Game Dir@{uu}
-When you select "Open Game Dir", iGame will open a window on Workbench from the selected entry. This is useful when you need to check a manual or a guide that comes along with the game or demo.
+@{u}Open drawer@{uu}
+When you select "Open drawer", iGame will open a window on Workbench from the selected entry. This is useful when you need to check a manual or a guide that comes along with the game or demo.
 
 @{lindent 3}
 @{b}Settings@{ub}
@@ -259,7 +259,7 @@ At the top, there is the "Filter" field which is used to filter the list of entr
 
 On the left side, there is a filter select box and the entries list. The filter select box helps to filter the entries by "Last played", "Favourites", "Most Played" and "Never Played".
 
-The entries list holds the entries (games, demos etc.) based on the filtering. With a double click on an entry, it is executed. If you want to add some information on an entry using the "Game > Properties..." menu, that's the list where you have to select it first. The list has 3 columns, where the first one has the title, the second one shows the year of release and the third column shows the maximum number of players that can play. iGame uses @{" igame.data files " LINK "IGDF" 0} to gather that information. By clicking on their title, the sorting of the list can change.
+The entries list holds the entries (games, demos etc.) based on the filtering. With a double click on an entry, it is executed. If you want to add some information on an entry using the "Selection > Properties..." menu, that's the list where you have to select it first. The list has 3 columns, where the first one has the title, the second one shows the year of release and the third column shows the maximum number of players that can play. iGame uses @{" igame.data files " LINK "IGDF" 0} to gather that information. By clicking on their title, the sorting of the list can change.
 
 At the top-right side, there is a screenshot of the selected entry. For the screenshot, iGame uses an image file, which must be in the same folder as the game/demo, named @{b}igame.iff@{ub}. If no screenshot is available, then the entry icon is shown. You can disable the screenshots from the @{" Settings Window " LINK "WINSETS" 0}.
 
@@ -283,7 +283,7 @@ Click OK if you are fine with your selections so that this new entry will be sav
 @ENDNODE
 @NODE "WINPROP" "Properties Window..."
 @{lindent 3}
-This window opens from the menu item "Game > Properties". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can change the icon properties of an entry.
+This window opens from the menu item "Selection > Properties". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can change the icon properties of an entry.
 
 From the top, the first string shows the title of the selected game/demo. This can be changed from the @{" Information " LINK "WININFO" 0} window.
 
@@ -294,7 +294,7 @@ After that, there is a big text area, showing the icon tooltypes. This is extrem
 @ENDNODE
 @NODE "WININFO" "Information Window..."
 @{lindent 3}
-This window opens from the menu item "Game > Information". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can view and change some of the selected entry information.
+This window opens from the menu item "Selection > Information". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can view and change some of the selected entry information.
 
 From the top, the first field is the entry title, which you can change if you like.
 

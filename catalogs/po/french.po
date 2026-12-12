@@ -98,7 +98,7 @@ msgid "Q_"
 msgstr "Q_"
 
 msgctxt "MSG_MNlabel2Game (//)"
-msgid "Game"
+msgid "Selection"
 msgstr "Jeu"
 
 msgctxt "MSG_MNMainMenuDuplicate (//)"
@@ -402,7 +402,7 @@ msgid "Display favourites on start"
 msgstr "Afficher les favoris au départ"
 
 msgctxt "MSG_MNMainOpenCurrentDir (//)"
-msgid "Open game folder"
+msgid "Open drawer"
 msgstr "Ouvrir le répertoire du jeu"
 
 msgctxt "MSG_MNMainOpenCurrentDirChar (//)"
