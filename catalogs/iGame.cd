@@ -400,3 +400,9 @@ This path already exists in the collection.
 MSG_ERR_CollectionCsvExists (//)
 A csv file named %s already exists.
 ;
+MSG_GR_ListsTitle (//)
+Lists
+;
+MSG_LA_VisibleColumns (//)
+Visible columns in main list
+;

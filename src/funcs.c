@@ -91,12 +91,24 @@ static void showSlavesList(void);
 static LONG xget(Object *, ULONG);
 static void setLastScanBitfield(void);
 static void showDefaultScreenshot(void);
+static void applyListColumns(void);
 
 igame_settings *current_settings = NULL;
 listFilters filters = {0};
 
 /* The screenshot that is shown now */
 static char prvScreenshot[MAX_PATH_SIZE];
+
+/* Columns of the main list, numbered like in its display hook. A bit for each column that is shown */
+#define LIST_COLUMN_TITLE 0x01
+#define LIST_COLUMN_YEAR 0x02
+#define LIST_COLUMN_PLAYERS 0x04
+#define LIST_COLUMNS 3
+
+static const int listColumnWeight[LIST_COLUMNS] = {70, 15, 15};
+static unsigned int listColumnsShown = 0; // Set when the list is made
+static LONG listColumnWidth[LIST_COLUMNS] = {-1, -1, -1}; // Widths the user gave to the columns, -1 for the default
+static char listFormat[64];
 
 void setStatusText(char *text)
 {
@@ -137,6 +149,8 @@ static void apply_settings()
 	set(app->CH_SmartSpaces, MUIA_Disabled, !current_settings->titles_from_dirs);
 
 	set(app->CH_UseIgameDataTitle, MUIA_Selected, current_settings->useIgameDataTitle);
+	set(app->CH_ListYear, MUIA_Selected, current_settings->show_year_column);
+	set(app->CH_ListPlayers, MUIA_Selected, current_settings->show_players_column);
 	set(app->CH_SaveStatsOnExit, MUIA_Selected, current_settings->save_stats_on_exit);
 	set(app->CH_FilterUseEnter, MUIA_Selected, current_settings->filter_use_enter);
 	set(app->CH_HideSidepanel, MUIA_Selected, current_settings->hide_side_panel);
@@ -157,6 +171,8 @@ static void setDefaultSettings(igame_settings *settings)
 	current_settings->screenshot_height		= 128;
 	current_settings->start_with_favorites	= FALSE;
 	current_settings->lastScanSetup			= 0;
+	current_settings->show_year_column		= TRUE;
+	current_settings->show_players_column	= TRUE;
 	current_settings->default_collection[0] = '\0';
 }
 
@@ -236,6 +252,10 @@ igame_settings *load_settings(const char* filename)
 					current_settings->start_with_favorites = atoi((const char*)file_line + 21);
 				if (!strncmp(file_line, "use_igame.data_title=", 21))
 					current_settings->useIgameDataTitle = atoi((const char*)file_line + 21);
+				if (!strncmp(file_line, "show_year_column=", 17))
+					current_settings->show_year_column = atoi((const char*)file_line + 17);
+				if (!strncmp(file_line, "show_players_column=", 20))
+					current_settings->show_players_column = atoi((const char*)file_line + 20);
 				if (!strncmp(file_line, "last_scan_setup=", 16))
 					current_settings->lastScanSetup = atoi((const char*)file_line + 16);
 				if (!strncmp(file_line, "default_collection=", 19))
@@ -1015,6 +1035,94 @@ void scan_collection(void)
 	}
 }
 
+// Makes the format string of the main list for the columns, keeping their order
+static void makeListFormat(unsigned int columns)
+{
+	listFormat[0] = '\0';
+
+	for (int col = 0; col < LIST_COLUMNS; col++)
+	{
+		if (columns & (1 << col))
+		{
+			char entry[24];
+			snprintf(entry, sizeof(entry), "%sBAR COL=%d W=%d", listFormat[0] ? "," : "", col, listColumnWeight[col]);
+			strlcat(listFormat, entry, sizeof(listFormat));
+		}
+	}
+
+}
+
+// Sets the columns of the main list. The list is left locked, so nothing is redrawn while it changes
+static void setListFormat(unsigned int columns)
+{
+	makeListFormat(columns);
+
+	set(app->LV_GamesList, MUIA_NList_Quiet, TRUE);
+
+	// The widths are calculated again with a new format, so the ones the user gave are set again
+	set(app->LV_GamesList, MUIA_NList_Format, listFormat);
+
+	for (int col = 0; col < LIST_COLUMNS; col++)
+	{
+		if ((columns & (1 << col)) && listColumnWidth[col] > 0)
+			DoMethod(app->LV_GamesList, MUIM_NList_ColWidth, col, listColumnWidth[col]);
+	}
+}
+
+// Keeps the widths that the user gave to the columns that are shown
+static void rememberListWidths(void)
+{
+	for (int col = 0; col < LIST_COLUMNS; col++)
+	{
+		if (listColumnsShown & (1 << col))
+		{
+			const LONG width = DoMethod(app->LV_GamesList, MUIM_NList_ColWidth, col, MUIV_NList_ColWidth_Get);
+			listColumnWidth[col] = width > 0 ? width : -1;
+		}
+	}
+}
+
+// The format for the list when it is made, with the columns the settings say.
+// The widths saved in ENVARC: are the ones of the columns that were shown when iGame closed
+const char *listInitialFormat(void)
+{
+	listColumnsShown = LIST_COLUMN_TITLE |
+		(current_settings->show_year_column ? LIST_COLUMN_YEAR : 0) |
+		(current_settings->show_players_column ? LIST_COLUMN_PLAYERS : 0);
+
+	makeListFormat(listColumnsShown);
+	return listFormat;
+}
+
+// Shows or hides the Year and Players columns of the main list, as the settings say
+static void applyListColumns(void)
+{
+	const unsigned int columns = LIST_COLUMN_TITLE |
+		(current_settings->show_year_column ? LIST_COLUMN_YEAR : 0) |
+		(current_settings->show_players_column ? LIST_COLUMN_PLAYERS : 0);
+
+	if (columns == listColumnsShown)
+		return;
+
+	rememberListWidths();
+
+	// A list sorted by a column that goes away is sorted by title again
+	const ULONG sortType = xget(app->LV_GamesList, MUIA_NList_SortType);
+	const BOOL resort = sortType != MUIV_NList_SortType_None &&
+		!(columns & (1 << (sortType & MUIV_NList_TitleMark_ColMask)));
+	if (resort)
+		set(app->LV_GamesList, MUIA_NList_SortType, MUIV_NList_SortType_None);
+
+	setListFormat(columns);
+	listColumnsShown = columns;
+
+	if (resort)
+		showSlavesList();
+
+	// The list is drawn once, with all the changes
+	set(app->LV_GamesList, MUIA_NList_Quiet, FALSE);
+}
+
 // Shows or hides the side panel and its screenshot, as the settings say, redrawing the window once
 static void applyMainWindowLayout(BOOL panelShown, BOOL shotShown, BOOL noGuiGfx, int width, int height)
 {
@@ -1441,6 +1549,8 @@ void settings_use(void)
 	current_settings->useIgameDataTitle = (BOOL)xget(app->CH_UseIgameDataTitle, MUIA_Selected);
 	current_settings->hide_screenshots = (BOOL)xget(app->CH_Screenshots, MUIA_Selected);
 	current_settings->hide_side_panel = (BOOL)xget(app->CH_HideSidepanel, MUIA_Selected);
+	current_settings->show_year_column = (BOOL)xget(app->CH_ListYear, MUIA_Selected);
+	current_settings->show_players_column = (BOOL)xget(app->CH_ListPlayers, MUIA_Selected);
 	current_settings->start_with_favorites = (BOOL)xget(app->CH_StartWithFavorites, MUIA_Selected);
 
 	// Without the GuiGfx libraries it can't be turned on
@@ -1471,6 +1581,7 @@ void settings_use(void)
 	}
 
 	applyMainWindowLayout(panelShown, shotShown, noGuiGfx, width, height);
+	applyListColumns();
 
 	set(app->WI_Settings, MUIA_Window_Open, FALSE);
 }
@@ -1541,6 +1652,10 @@ void settings_write(void)
 	snprintf(file_line, buffer_size, "screenshot_height=%d\n", current_settings->screenshot_height);
 	FPuts(fpsettings, (CONST_STRPTR)file_line);
 	snprintf(file_line, buffer_size, "use_igame.data_title=%d\n", current_settings->useIgameDataTitle);
+	FPuts(fpsettings, (CONST_STRPTR)file_line);
+	snprintf(file_line, buffer_size, "show_year_column=%d\n", current_settings->show_year_column);
+	FPuts(fpsettings, (CONST_STRPTR)file_line);
+	snprintf(file_line, buffer_size, "show_players_column=%d\n", current_settings->show_players_column);
 	FPuts(fpsettings, (CONST_STRPTR)file_line);
 	snprintf(file_line, buffer_size, "last_scan_setup=%d\n", current_settings->lastScanSetup);
 	FPuts(fpsettings, (CONST_STRPTR)file_line);

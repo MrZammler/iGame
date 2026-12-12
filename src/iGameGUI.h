@@ -79,6 +79,8 @@ struct ObjApp
 	APTR BT_SettingsUse;
 	APTR BT_SettingsCancel;
 	APTR LV_SettingsSections;
+	APTR CH_ListYear;
+	APTR CH_ListPlayers;
 	APTR GR_SettingsPages;
 	APTR GR_ScreenshotSize;
 	APTR GR_CustomSize;

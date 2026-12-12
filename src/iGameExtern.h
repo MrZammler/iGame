@@ -106,6 +106,8 @@ typedef struct settings
 	int start_with_favorites;
 	int useIgameDataTitle;
 	int show_url_links;
+	int show_year_column;     // Visible columns of the main list
+	int show_players_column;
 	char default_collection[MAX_COLLECTION_NAME_SIZE + 1];
 	int lastScanSetup;  // It keeps info of the settings on the last scan
 							// that influence the item data

@@ -134,6 +134,10 @@ APTR getSettingsWindow(struct ObjApp *object)
 		Child, object->STR_Height,
 		End;
 
+	/* Lists */
+	object->CH_ListYear = CheckMark(FALSE);
+	object->CH_ListPlayers = CheckMark(FALSE);
+
 	/* Miscellaneous */
 	object->CH_SaveStatsOnExit = CheckMark(FALSE);
 	object->CH_FilterUseEnter = CheckMark(FALSE);
@@ -154,6 +158,14 @@ APTR getSettingsWindow(struct ObjApp *object)
 				End,
 			Child, checkbox_row(object->CH_SmartSpaces, MSG_LA_SmartSpaces),
 			Child, checkbox_row(object->CH_UseIgameDataTitle, MSG_LA_UseIgameDataTitle),
+			Child, VSpace(0),
+		End,
+		Child, VGroup,
+			Child, VGroup,
+				Child, LLabel(GetMBString(MSG_LA_VisibleColumns)),
+				Child, checkbox_row(object->CH_ListYear, MSG_LV_GAMESLIST_YEAR),
+				Child, checkbox_row(object->CH_ListPlayers, MSG_LV_GAMESLIST_PLAYERS),
+				End,
 			Child, VSpace(0),
 		End,
 		Child, VGroup,
@@ -179,6 +191,7 @@ APTR getSettingsWindow(struct ObjApp *object)
 		End;
 
 	DoMethod(object->LV_SettingsSections, MUIM_List_InsertSingle, GetMBString(MSG_GR_TitlesTitle), MUIV_List_Insert_Bottom);
+	DoMethod(object->LV_SettingsSections, MUIM_List_InsertSingle, GetMBString(MSG_GR_ListsTitle), MUIV_List_Insert_Bottom);
 	DoMethod(object->LV_SettingsSections, MUIM_List_InsertSingle, GetMBString(MSG_GR_ScreenshotsTitle), MUIV_List_Insert_Bottom);
 	DoMethod(object->LV_SettingsSections, MUIM_List_InsertSingle, GetMBString(MSG_GR_MiscTitle), MUIV_List_Insert_Bottom);
 	set(object->LV_SettingsSections, MUIA_List_Active, 0);
@@ -314,6 +327,8 @@ void setSettingsWindowMethods(struct ObjApp *object)
 		object->RA_TitlesFrom,
 		object->CH_SmartSpaces,
 		object->CH_UseIgameDataTitle,
+		object->CH_ListYear,
+		object->CH_ListPlayers,
 		object->CH_SaveStatsOnExit,
 		object->CH_FilterUseEnter,
 		object->CH_HideSidepanel,

@@ -344,7 +344,7 @@ struct ObjApp *CreateApp(void)
 			MUIA_NList_CompareHook2, &CompareLI_TextHook,
 			MUIA_NList_ConstructHook, &ConstructLI_TextHook,
 			MUIA_NList_DestructHook, &DestructLI_TextHook,
-			MUIA_NList_Format, "BAR W=70,BAR W=15,BAR W=15",
+			MUIA_NList_Format, listInitialFormat(),
 			MUIA_NList_AutoVisible, TRUE,
 			MUIA_NList_TitleSeparator, TRUE,
 			MUIA_NList_Title, TRUE,

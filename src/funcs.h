@@ -50,6 +50,7 @@ void setting_screenshot_size_changed(void);
 void settings_save(void);
 void settings_write(void);
 void settings_window_open(void);
+const char *listInitialFormat(void);
 void settings_use(void);
 igame_settings *load_settings(const char *);
 void getItemInformation(void);
