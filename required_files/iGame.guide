@@ -315,26 +315,44 @@ The iGame settings window opens from the menu item "Settings > Settings...". The
 
 If you have different instances of iGame, and you would like to keep the same preferences for all of them, then move the "igame.prefs" into ENVARC:. Since version 2.2.0 iGame checks for the "igame.prefs" file first in ENVARC: folder. If it is found, then this is used instead of the one in its folder.
 
-The settings window has a list of the sections on the left, and the options of the selected section are shown on the right. Click on a section of the list to see its options. The window can be resized. The "Save", "Use" and "Cancel" buttons at the bottom apply to all the sections. The sections are:
+The settings window has a list of the sections on the left, and the options of the selected section are shown on the right. Click on a section of the list to see its options. The window can be resized. The "Save", "Use" and "Cancel" buttons at the bottom apply to all the sections. If you press the Help key over the options of a section, you will get the information of that section. The sections are:
 
-@{u}Titles@{uu}
+@{" Titles        " LINK "SETTITLES" 0} - How the titles of the entries are made
+@{" Lists         " LINK "SETLISTS" 0} - The columns of the list of the main window
+@{" Screenshots   " LINK "SETSHOTS" 0} - The screenshot of the main window
+@{" Miscellaneous " LINK "SETMISC" 0} - Other options
+
+@{u}Buttons@{uu}
+The "Save" button saves the settings of all the sections in the configuration file.
+The "Use" button applies the settings and closes the window, but if you close iGame, those changes are lost. The main window is updated once, even if you changed the side panel and the screenshots together, including the GuiGfx and screenshot size options.
+The "Cancel" button, or closing the window, forgets all the changes you did in it.
+
+@ENDNODE
+@NODE "SETTITLES" "Settings: Titles"
+@{lindent 3}
 The first two radio buttons set the way iGame gets the WHDLoad games/demos titles. These can be based on reading the slave files or by the game/demo parent folder name. If you choose the "Slave Contents" option the name can be more accurate, but the scanning is slower. The "Directories" option is way faster, but if the slave inside a folder is not the one the directory is named, then there is a risk to have the wrong game in the list. Have in mind that if iGame finds multiple slaves for the same game, their titles will be suffixed with the 'Alt' word.
 
 The "No Smart Spaces" disables the ability of iGame to add extra spaces on the game/demo title, where it believes it is needed, i.e. before a version number.
 
 If "Prefer igame.data" is enabled, then iGame prefers to get the entry title from the igame.data file, if that exists. If it doesn't exist, or it is disabled, then the previous settings will be used for WHDLoad based items. This doesn't have any effect on non-WHDLoad items.
 
-@{u}Lists@{uu}
+@ENDNODE
+@NODE "SETLISTS" "Settings: Lists"
+@{lindent 3}
 Under "Visible columns in main list", the "Year" and "Players" checkboxes show or hide those columns of the list of the main window. Both are visible by default. The "Title" column is always shown. The list changes as soon as you click "Save" or "Use". The width of a column, if you changed it by dragging its title, is kept when the other columns are hidden or shown, and iGame remembers the widths of the visible columns when you close it.
 
-@{u}Screenshots@{uu}
+@ENDNODE
+@NODE "SETSHOTS" "Settings: Screenshots"
+@{lindent 3}
 The first checkbox here, named "Hide Screenshots", disables the screenshot part of the main window. iGame window will be refreshed to show/hide the screenshot as soon as you apply the changes.
 
 If screenshots are enabled, you can select from the second checkbox if the GuiGfx library will be used. GuiGfx provides good scaling of the screenshot, but it is a little bit tricky to set this up. You can find more info at @{" Installation " LINK "INST" 0} section. If this checkbox is selected, that means that iGame will not use the GuiGfx library. If the library is not installed or the prerequisites are missing, then iGame will use datatypes to show the screenshot and this checkbox will be disabled.
 
 Under that, there is a select box to choose the screenshot size. You can choose between 160x128 pixels, 320x256 pixels and custom, which lets you set the width and height manually, using the fields below the select box.
 
-@{u}Miscellaneous@{uu}
+@ENDNODE
+@NODE "SETMISC" "Settings: Miscellaneous"
+@{lindent 3}
 The "Save stats on exit" checkbox enables the save of the statistics (i.e. times played) for each game when iGame is closed instead of every time a game is double-clicked. This might be preferred if you don't want to have iGame writing many times on the hard disk.
 
 The "Use enter to filter" checkbox changes the filter field on the main window to be initiated when you press the enter key. By default, as soon as you type something in this field, the filtering of the games list happens in real-time. On slow machines, this might be slow.
@@ -342,10 +360,6 @@ The "Use enter to filter" checkbox changes the filter field on the main window t
 The "Hide side panel" checkbox, if selected, hides the right side of the main window. This is useful if you don't need the screenshots and the filtering of the entries list by the options of the "Genres" list. The main window changes as soon as you click "Save" or "Use". If the genre or chipset filters were set, they are reset when the side panel gets hidden.
 
 "Display favourites on start" checkbox, if selected, iGame starts showing the games that are marked as "Favourite". This is useful when you have a big collection of games, but you would like to start with your favourites ones, to select something for fast gaming.
-
-The "Save" button saves the settings of all the sections in the configuration file.
-The "Use" button applies the settings and closes the window, but if you close iGame, those changes are lost. The main window is updated once, even if you changed the side panel and the screenshots together, including the GuiGfx and screenshot size options.
-The "Cancel" button, or closing the window, forgets all the changes you did in it.
 
 @ENDNODE
 @NODE "COLL" "Collections"

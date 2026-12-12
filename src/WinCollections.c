@@ -471,7 +471,7 @@ APTR getCollectionsWindow(struct ObjApp *object)
 	return WindowObject,
 		MUIA_Window_Title, (ULONG)GetMBString(MSG_WI_Collections),
 		MUIA_Window_ID, MAKE_ID('C', 'O', 'L', '1'),
-		MUIA_HelpNode, "WINCOLLECTIONS",
+		MUIA_HelpNode, "WINCOLL",
 		WindowContents, VGroup,
 
 			/* Main layout: left side (collections list) + right side (details) */

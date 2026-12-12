@@ -63,7 +63,6 @@ APTR getSettingsWindow(struct ObjApp *object)
 
 	/* Titles */
 	object->RA_TitlesFrom = RadioObject,
-		MUIA_HelpNode, "RA_TitlesFrom",
 		MUIA_Radio_Entries, object->RA_TitlesFromContent,
 		End;
 
@@ -80,13 +79,11 @@ APTR getSettingsWindow(struct ObjApp *object)
 	}
 
 	object->CY_ScreenshotSize = CycleObject,
-		MUIA_HelpNode, "CY_ScreenshotSize",
 		MUIA_Frame, MUIV_Frame_Button,
 		MUIA_Cycle_Entries, object->CY_ScreenshotSizeContent,
 		End;
 
 	object->GR_ScreenshotSize = HGroup,
-		MUIA_HelpNode, "GR_ScreenshotSize",
 		MUIA_Group_HorizSpacing, 5,
 		MUIA_Group_VertSpacing, 5,
 		Child, LLabel(GetMBString(MSG_LA_ScreenshotSize)),
@@ -105,7 +102,6 @@ APTR getSettingsWindow(struct ObjApp *object)
 	object->STR_Width = StringObject,
 		MUIA_Disabled, TRUE,
 		MUIA_Frame, MUIV_Frame_String,
-		MUIA_HelpNode, "STR_Width",
 		MUIA_String_Accept, "-0123456789",
 		End;
 
@@ -120,12 +116,10 @@ APTR getSettingsWindow(struct ObjApp *object)
 	object->STR_Height = StringObject,
 		MUIA_Disabled, TRUE,
 		MUIA_Frame, MUIV_Frame_String,
-		MUIA_HelpNode, "STR_Height",
 		MUIA_String_Accept, "-0123456789",
 		End;
 
 	object->GR_CustomSize = HGroup,
-		MUIA_HelpNode, "GR_CustomSize",
 		MUIA_Group_HorizSpacing, 5,
 		MUIA_Group_VertSpacing, 5,
 		Child, LA_Width,
@@ -146,8 +140,8 @@ APTR getSettingsWindow(struct ObjApp *object)
 
 	/* The options of each section, the extra space keeps them at the top */
 	object->GR_SettingsPages = PageGroup,
-		MUIA_HelpNode, "GR_SettingsPages",
 		Child, VGroup,
+			MUIA_HelpNode, "SETTITLES",
 			Child, VGroup,
 				MUIA_Frame, MUIV_Frame_Group,
 				MUIA_FrameTitle, GetMBString(MSG_RA_TitlesFromTitle),
@@ -161,6 +155,7 @@ APTR getSettingsWindow(struct ObjApp *object)
 			Child, VSpace(0),
 		End,
 		Child, VGroup,
+			MUIA_HelpNode, "SETLISTS",
 			Child, VGroup,
 				Child, LLabel(GetMBString(MSG_LA_VisibleColumns)),
 				Child, checkbox_row(object->CH_ListYear, MSG_LV_GAMESLIST_YEAR),
@@ -169,6 +164,7 @@ APTR getSettingsWindow(struct ObjApp *object)
 			Child, VSpace(0),
 		End,
 		Child, VGroup,
+			MUIA_HelpNode, "SETSHOTS",
 			Child, checkbox_row(object->CH_Screenshots, MSG_LA_HideScreenshots),
 			Child, checkbox_row(object->CH_NoGuiGfx, MSG_LA_NoGuiGfx),
 			Child, object->GR_ScreenshotSize,
@@ -176,6 +172,7 @@ APTR getSettingsWindow(struct ObjApp *object)
 			Child, VSpace(0),
 		End,
 		Child, VGroup,
+			MUIA_HelpNode, "SETMISC",
 			Child, checkbox_row(object->CH_SaveStatsOnExit, MSG_LA_SaveStatsOnExit),
 			Child, checkbox_row(object->CH_FilterUseEnter, MSG_LA_FilterUseEnter),
 			Child, checkbox_row(object->CH_HideSidepanel, MSG_LA_HideSidepanel),
@@ -206,7 +203,6 @@ APTR getSettingsWindow(struct ObjApp *object)
 	object->BT_SettingsCancel = SimpleButton(GetMBString(MSG_BT_SettingsCancel));
 
 	GR_Buttons = HGroup,
-		MUIA_HelpNode, "GR_SettingsButtons",
 		MUIA_Group_HorizSpacing, 5,
 		MUIA_Group_VertSpacing, 5,
 		Child, object->BT_SettingsSave,
@@ -219,6 +215,7 @@ APTR getSettingsWindow(struct ObjApp *object)
 	return WindowObject,
 		MUIA_Window_Title, GetMBString(MSG_WI_Settings),
 		MUIA_Window_ID, MAKE_ID('5', 'I', 'G', 'A'),
+		MUIA_HelpNode, "WINSETS",
 		WindowContents, VGroup,
 			MUIA_Group_HorizSpacing, 5,
 			MUIA_Group_VertSpacing, 5,
