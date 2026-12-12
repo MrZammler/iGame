@@ -153,12 +153,12 @@
     ; all other systems use localized locale names
     (
         (set #cat_name_english               "english")
-        (set #cat_name_french                "franï¿½ais")
+        (set #cat_name_french                "français")
         (set #cat_name_german                "deutsch")
         (set #cat_name_greek                 "greek")
         (set #cat_name_italiano              "italiano")
         (set #cat_name_portuguese            "portuguese")
-        (set #cat_name_turkish               "tï¿½rkï¿½e")
+        (set #cat_name_turkish               "türkçe")
     )
 )
 
@@ -262,7 +262,7 @@
 				("")
 			)
 			(if (in #supportedLanguages #lang_french)
-				(cat #prop "Franï¿½ais")
+				(cat #prop "Français")
 				("")
 			)
 			(if (in #supportedLanguages #lang_german)
@@ -282,7 +282,7 @@
 				("")
 			)
 			(if (in #supportedLanguages #lang_turkish)
-				(cat #prop "Tï¿½rkï¿½e")
+				(cat #prop "Türkçe")
 				("")
 			)
 		)
