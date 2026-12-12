@@ -209,25 +209,31 @@ HOOKPROTONHNO(CompareLI_TextFunc, LONG, struct NList_CompareMessage *ncm)
 MakeHook(CompareLI_TextHook, CompareLI_TextFunc);
 
 
-/* Makes the group with the screenshot of the side panel, showing the default image */
-void createScreenshotGroup(struct ObjApp *object)
+/* Makes the image of a screenshot. It is the one of the side panel and the one that replaces it for each game */
+APTR makeScreenshotImage(STRPTR path)
 {
 	if (current_settings->no_guigfx) {
-		object->IM_GameImage_0 = MUI_NewObject(Dtpic_Classname,
-			MUIA_Dtpic_Name, DEFAULT_SCREENSHOT_FILE,
+		return MUI_NewObject(Dtpic_Classname,
+			MUIA_Dtpic_Name, path,
 			MUIA_Frame, MUIV_Frame_ImageButton,
 		TAG_DONE);
 	}
-	else {
-		object->IM_GameImage_0 = GuigfxObject,
-			MUIA_Guigfx_FileName, DEFAULT_SCREENSHOT_FILE,
-			MUIA_Guigfx_Quality, MUIV_Guigfx_Quality_Best,
-			MUIA_Guigfx_ScaleMode, NISMF_SCALEFREE | NISMF_KEEPASPECT_PICTURE,
-			MUIA_Frame, MUIV_Frame_ImageButton,
-			MUIA_FixHeight, current_settings->screenshot_height,
-			MUIA_FixWidth, current_settings->screenshot_width,
-		End;
-	}
+
+	return GuigfxObject,
+		MUIA_Guigfx_FileName, path,
+		MUIA_Guigfx_Quality, MUIV_Guigfx_Quality_Best,
+		MUIA_Guigfx_ScaleMode, NISMF_SCALEFREE | NISMF_KEEPASPECT_PICTURE,
+		MUIA_Guigfx_Transparency, 0,
+		MUIA_Frame, MUIV_Frame_ImageButton,
+		MUIA_FixHeight, current_settings->screenshot_height,
+		MUIA_FixWidth, current_settings->screenshot_width,
+	End;
+}
+
+/* Makes the group with the screenshot of the side panel, showing the default image */
+void createScreenshotGroup(struct ObjApp *object)
+{
+	object->IM_GameImage_0 = makeScreenshotImage(DEFAULT_SCREENSHOT_FILE);
 
 	object->GR_spacedScreenshot = HGroup, MUIA_Group_Spacing, 0,
 		Child, HSpace(0),

@@ -99,6 +99,16 @@ listFilters filters = {0};
 /* The screenshot that is shown now */
 static char prvScreenshot[MAX_PATH_SIZE];
 
+/* The list has changes that are not saved in its CSV */
+static BOOL listChanged = FALSE;
+
+/* Set while the genres and chipsets are rebuilt. Their changes must not rebuild the main list, as the caller does it once */
+static BOOL listRebuilding = FALSE;
+
+#ifdef BENCH
+static unsigned int listRebuildCount = 0; // How many times the main list is rebuilt, to find the extra ones
+#endif
+
 /* Columns of the main list, numbered like in its display hook. A bit for each column that is shown */
 #define LIST_COLUMN_TITLE 0x01
 #define LIST_COLUMN_YEAR 0x02
@@ -292,11 +302,14 @@ void populateGenresLists(void)
 
 	genresList *currPtr = getGenresListHead();
 
+	// The cycle of the genres has room for a number of them and an end. The list shows all of them
+	const int genresMax = (int)(sizeof(app->GenresContent) / sizeof(app->GenresContent[0])) - 1;
 	int cnt = 0;
 	while (currPtr != NULL)
 	{
 		DoMethod(app->LV_GenresList, MUIM_List_InsertSingle, currPtr->title, MUIV_List_Insert_Bottom);
-		app->GenresContent[cnt] = currPtr->title;
+		if (cnt < genresMax)
+			app->GenresContent[cnt] = currPtr->title;
 
 		DoMethod(app->LV_WI_Information_Genre, MUIM_List_InsertSingle, currPtr->title, MUIV_List_Insert_Bottom);
 
@@ -305,8 +318,7 @@ void populateGenresLists(void)
 	}
 
 	genresListNodeCount(cnt);
-	app->GenresContent[cnt] = (unsigned char*)GetMBString(MSG_UnknownGenre);
-	app->GenresContent[cnt++] = NULL;
+	app->GenresContent[cnt < genresMax ? cnt : genresMax] = NULL;
 
 	nnset(app->CY_AddGameGenre, MUIA_Cycle_Entries, app->GenresContent);
 	nnset(app->LV_GenresList, MUIA_List_Active, MUIV_List_Active_Top);
@@ -317,16 +329,17 @@ static void populateChipsetList(void)
 {
 	chipsetList *currPtr = getChipsetListHead();
 
+	// The first entry is "Show all", and the ones after the limit can't be filtered
 	int cnt = 1;
 	app->CY_ChipsetListContent[cnt] = (unsigned char*)GetMBString(MSG_FilterShowAll);
-	while (currPtr != NULL)
+	while (currPtr != NULL && cnt <= MAX_CHIPSETS)
 	{
 		app->CY_ChipsetListContent[cnt] = currPtr->title;
 		cnt++;
 		currPtr = currPtr->next;
 	}
 
-	app->CY_ChipsetListContent[cnt++] = NULL;
+	app->CY_ChipsetListContent[cnt] = NULL;
 	set(app->CY_ChipsetList, MUIA_Cycle_Entries, app->CY_ChipsetListContent);
 }
 
@@ -359,7 +372,10 @@ void collection_reload_lists(void)
 	emptyGenresList();
 	emptyChipsetList();
 
+	// Clearing the genres changes its selection, and that must not rebuild the main list now
+	listRebuilding = TRUE;
 	DoMethod(app->LV_GenresList, MUIM_List_Clear);
+	listRebuilding = FALSE;
 	DoMethod(app->LV_WI_Information_Genre, MUIM_List_Clear);
 
 	// Reset the filters to show all
@@ -406,7 +422,7 @@ void app_start(void)
 	if (current_settings->start_with_favorites)
 	{
 		filters.showGroup = GROUP_FAVOURITES;
-		set(app->CY_FilterList, MUIA_Cycle_Active, GROUP_FAVOURITES);
+		nnset(app->CY_FilterList, MUIA_Cycle_Active, GROUP_FAVOURITES); // The list is filled later, with this filter
 	}
 
 	DoMethod(app->App,
@@ -428,7 +444,8 @@ void app_start(void)
 	set(app->WI_MainWindow, MUIA_Window_ActiveObject, app->LV_GamesList);
 }
 
-void filter_change(void)
+// Reads the filters from the gadgets. It is false if the title is too short to filter
+static BOOL readFilters(void)
 {
 	char *title = NULL;
 	char *genreSelection = NULL;
@@ -438,7 +455,7 @@ void filter_change(void)
 
 	get(app->STR_Filter, MUIA_String_Contents, &title);
 	if (!current_settings->filter_use_enter && strlen(title) > 0 && strlen(title) < MIN_TITLE_FILTER_CHARS) {
-		return;
+		return FALSE;
 	}
 
 	if (title && strlen(title) > 0)
@@ -466,7 +483,21 @@ void filter_change(void)
 			filters.showChipset[0] = '\0';
 	}
 
-	showSlavesList();
+	return TRUE;
+}
+
+void filter_change(void)
+{
+	if (listRebuilding)
+	{
+#ifdef BENCH
+		printf("[BENCH] filter change skipped, the lists are being rebuilt\n");
+#endif
+		return;
+	}
+
+	if (readFilters())
+		showSlavesList();
 }
 
 static BOOL createRunGameScript(slavesList *node)
@@ -516,7 +547,7 @@ static void launchSlave(slavesList *node)
 					(strcasestr(FIblock->fib_FileName, ".info"))
 				) {
 					getFullPath(FIblock->fib_FileName, infoPath);
-					snprintf(infoPath, bufSize, "%s", substring(infoPath, 0, -5));
+					cutEnd(infoPath, 5);
 
 					// Get the slave filename
 					getNameFromPath(node->path, buf, bufSize);
@@ -535,6 +566,7 @@ static void launchSlave(slavesList *node)
 						// Update statistics info
 						node->last_played = 1;
 						node->times_played++;
+						listChanged = TRUE;
 
 						// Save stats
 						if (!current_settings->save_stats_on_exit)
@@ -595,6 +627,7 @@ static void launchFromWB(slavesList *node)
 		// Update statistics info
 		node->last_played = 1;
 		node->times_played++;
+		listChanged = TRUE;
 
 		// Save stats
 		if (!current_settings->save_stats_on_exit)
@@ -655,6 +688,10 @@ void launch_game(void)
 
 static void showSlavesList(void)
 {
+#ifdef BENCH
+	printf("[BENCH] main list rebuild #%u\n", ++listRebuildCount);
+#endif
+
 	int cnt = 0;
 	int bufSize = sizeof(char) * MAX_SLAVE_TITLE_SIZE;
 	char *buf = malloc(bufSize);
@@ -1021,14 +1058,19 @@ void scan_collection(void)
 		}
 		setStatusText(GetMBString(MSG_ScanCompletedUpdatingList));
 		save_list();
-		showSlavesList();
 
-		// Clear the genres lists before populating them again
+		// Genres and chipsets are made again first, so the main list is rebuilt once, with them
+		listRebuilding = TRUE;
 		DoMethod(app->LV_GenresList, MUIM_List_Clear);
 		DoMethod(app->LV_WI_Information_Genre, MUIM_List_Clear);
 		populateGenresLists();
 
+		nnset(app->CY_ChipsetList, MUIA_Cycle_Active, 0);
 		populateChipsetList();
+		listRebuilding = FALSE;
+
+		readFilters();
+		showSlavesList();
 		setLastScanBitfield();
 		set(app->WI_MainWindow, MUIA_Window_Sleep, FALSE);
 		BENCH_END("Folder scan");
@@ -1230,25 +1272,7 @@ static void show_screenshot(STRPTR screenshot_path)
 {
 	if (strcmp(screenshot_path, prvScreenshot))
 	{
-		if (current_settings->no_guigfx)
-		{
-			app->IM_GameImage_1 = MUI_NewObject(Dtpic_Classname,
-						MUIA_Dtpic_Name,				screenshot_path,
-						MUIA_Frame, 					MUIV_Frame_ImageButton,
-			TAG_DONE);
-		}
-		else
-		{
-			app->IM_GameImage_1 = GuigfxObject,
-						MUIA_Guigfx_FileName,			screenshot_path,
-						MUIA_Guigfx_Quality,			MUIV_Guigfx_Quality_Best,
-						MUIA_Guigfx_ScaleMode,			NISMF_SCALEFREE | NISMF_KEEPASPECT_PICTURE,
-						MUIA_Guigfx_Transparency,		0,
-						MUIA_Frame, 					MUIV_Frame_ImageButton,
-						MUIA_FixHeight, 				current_settings->screenshot_height,
-						MUIA_FixWidth, 					current_settings->screenshot_width,
-			End;
-		}
+		app->IM_GameImage_1 = makeScreenshotImage(screenshot_path);
 
 		if (app->IM_GameImage_1)
 		{
@@ -1285,7 +1309,9 @@ static void get_screenshot_path(char *game_title, char *result)
 		// Return the slave icon from the game folder, if exists
 		// TODO: Check if this item is a slave. If not don't use the substring
 #if !defined(__morphos__)
-		snprintf(result, sizeof(char) * MAX_PATH_SIZE, "%s.info", substring(existingNode->path, 0, -6));
+		strlcpy(result, existingNode->path, sizeof(char) * MAX_PATH_SIZE);
+		cutEnd(result, 6);
+		strlcat(result, ".info", sizeof(char) * MAX_PATH_SIZE);
 		if(checkImageDatatype(result))
 		{
 			free(buf);
@@ -1366,14 +1392,14 @@ void slaveProperties(void)
 // Save item properties when the user clicks on Save button
 void saveItemProperties(void)
 {
-	int bufSize = sizeof(char) * MAX_PATH_SIZE;
-	char *buf = AllocVec(bufSize, MEMF_CLEAR);
+	char iconPath[MAX_PATH_SIZE];
+	char *slavePath = NULL;
 	ULONG tooltypesEnabled = 0;
-	slavesList *node = NULL;
-	node = getSlavesListBuffer(); // cppcheck-suppress memleak
+	slavesList *node = getSlavesListBuffer();
 
-	get(app->PA_PropertiesSlavePath, MUIA_String_Contents, &buf);
-	strncpy(node->path, buf, sizeof(node->path));
+	get(app->PA_PropertiesSlavePath, MUIA_String_Contents, &slavePath);
+	strlcpy(node->path, slavePath, sizeof(node->path));
+	listChanged = TRUE;
 
 	get(app->TX_PropertiesTooltypes, MUIA_Disabled, &tooltypesEnabled);
 	if (IconBase && (IconBase->lib_Version >= 44) && (tooltypesEnabled == 0))
@@ -1381,8 +1407,9 @@ void saveItemProperties(void)
 		// Save the tooltypes
 		showDefaultScreenshot();
 		STRPTR tooltypesBuffer = (STRPTR)DoMethod(app->TX_PropertiesTooltypes, MUIM_TextEditor_ExportText);
-		snprintf(buf, sizeof(node->path), "%s", substring(node->path, 0, -6));
-		setIconTooltypes(buf, tooltypesBuffer);
+		strlcpy(iconPath, node->path, sizeof(iconPath));
+		cutEnd(iconPath, 6);
+		setIconTooltypes(iconPath, tooltypesBuffer);
 		game_click();
 	}
 }
@@ -1401,7 +1428,7 @@ void updateToolTypesText(const char *buf)
 	strlcpy(pathBuffer, buf, pathSize);
 	if (strcasestr(buf, ".slave"))
 	{
-		strlcpy(pathBuffer, substring(pathBuffer, 0, -6), pathSize); // Remove the .slave extension
+		cutEnd(pathBuffer, 6); // Remove the .slave extension
 		getIconTooltypes(pathBuffer, tooltypesBuffer);
 		set(app->TX_PropertiesTooltypes, MUIA_Disabled, FALSE);
 		set(app->TX_PropertiesTooltypes, MUIA_TextEditor_Contents, tooltypesBuffer);
@@ -1432,12 +1459,13 @@ void list_show_hidden(void)
 
 void app_stop(void)
 {
-	if (current_settings->save_stats_on_exit)
-		save_list();
+	save_list_if_changed();
 
 	memset(&fname[0], 0, sizeof fname);
 	emptySlavesList();
 	emptyGenresList();
+	emptyChipsetList();
+	cleanupCollectionsRegistry();
 
 	if (current_settings)
 	{
@@ -1457,8 +1485,16 @@ void save_list(void)
 
 	BENCH_DECLARE;
 	BENCH_START();
-	slavesListSaveToCSV(csv_path);
+	if (slavesListSaveToCSV(csv_path))
+		listChanged = FALSE;
 	BENCH_END("CSV save");
+}
+
+// Saves the list only if it has changes. It is used when the list goes away, to not write it for nothing
+void save_list_if_changed(void)
+{
+	if (listChanged)
+		save_list();
 }
 
 // TODO: Make this work
@@ -1602,6 +1638,82 @@ void settings_save(void)
 	settings_write();
 }
 
+/*
+ * Changes one value in the prefs file, or adds it at the end, and leaves everything else as it is.
+ * It is for values that must be saved without saving the rest of the settings, which can have
+ * changes that were only used and not saved.
+ */
+BOOL settings_write_value(const char *key, const char *value)
+{
+	const int lineSize = 512;
+	BOOL saved = FALSE;
+	STRPTR line = AllocVec(lineSize, MEMF_CLEAR);
+	STRPTR path = AllocVec(MAX_PATH_SIZE, MEMF_CLEAR);
+	STRPTR tmpPath = AllocVec(MAX_PATH_SIZE, MEMF_CLEAR);
+
+	if (line && path && tmpPath)
+	{
+		getPrefsPath(path, (STRPTR)DEFAULT_SETTINGS_FILE);
+		snprintf(tmpPath, MAX_PATH_SIZE, "%s.tmp", path);
+
+		const BPTR out = Open(tmpPath, MODE_NEWFILE);
+		if (out)
+		{
+			const size_t keyLength = strlen(key);
+			BOOL found = FALSE;
+			BOOL failed = FALSE;
+
+			const BPTR in = check_path_exists(path) ? Open(path, MODE_OLDFILE) : 0;
+			if (in)
+			{
+				while (FGets(in, line, lineSize))
+				{
+					size_t length = strlen(line);
+					while (length > 0 && (line[length - 1] == '\n' || line[length - 1] == '\r'))
+						line[--length] = '\0';
+
+					if (!strncmp(line, key, keyLength) && line[keyLength] == '=')
+					{
+						// A repeated key is dropped, so the value is only once in the file
+						if (found)
+							continue;
+
+						found = TRUE;
+						snprintf(line, lineSize, "%s=%s", key, value);
+					}
+
+					if (FPuts(out, line) != 0 || FPutC(out, '\n') < 0)
+						failed = TRUE;
+				}
+				Close(in);
+			}
+
+			if (!found)
+			{
+				snprintf(line, lineSize, "%s=%s\n", key, value);
+				if (FPuts(out, line) != 0)
+					failed = TRUE;
+			}
+
+			if (!Close(out))
+				failed = TRUE;
+
+			saved = !failed && replaceFile(tmpPath, path);
+			if (!saved)
+				deleteFile(tmpPath);
+		}
+	}
+
+	if (line)
+		FreeVec(line);
+	if (path)
+		FreeVec(path);
+	if (tmpPath)
+		FreeVec(tmpPath);
+
+	return saved;
+}
+
 // Writes the settings as they are in memory, without reading them from the GUI
 void settings_write(void)
 {
@@ -1737,6 +1849,7 @@ void non_whdload_ok(void)
 	}
 
 	slavesListAddTail(node);
+	listChanged = TRUE;
 
 	set(app->LV_GamesList, MUIA_NList_Quiet, TRUE);
 	DoMethod(app->LV_GamesList,
@@ -2046,18 +2159,18 @@ void getItemInformation(void)
 
 void saveItemInformation(void)
 {
-	int genreId, hideSelection;
-	int bufSize = sizeof(char) * MAX_PATH_SIZE;
-	char *buf = AllocVec(bufSize, MEMF_CLEAR);
+	int hideSelection;
+	char *buf = NULL;
 	ULONG newpos;
-	slavesList *node = NULL;
-	node = getSlavesListBuffer(); // cppcheck-suppress memleak
+	slavesList *node = getSlavesListBuffer();
+
+	listChanged = TRUE;
 
 	// Update the title
 	get(app->STR_WI_Information_Title, MUIA_String_Contents, &buf);
 	if (strncmp(node->title, buf, sizeof(char) * MAX_SLAVE_TITLE_SIZE))
 	{
-		strncpy(node->user_title, buf, sizeof(node->user_title));
+		strlcpy(node->user_title, buf, sizeof(node->user_title));
 	}
 	else if (strncmp(node->user_title, buf, sizeof(char) * MAX_SLAVE_TITLE_SIZE))
 	{

@@ -29,6 +29,8 @@
 /* Types */
 #include <exec/types.h>
 
+#include "iGameExtern.h"
+
 struct ObjApp
 {
 	APTR App;
@@ -93,7 +95,7 @@ struct ObjApp
 	CONST_STRPTR CY_ScreenshotSizeContent[4];
 	CONST_STRPTR RA_TitlesFromContent[3];
 	CONST_STRPTR CY_FilterListContent[6];
-	CONST_STRPTR CY_ChipsetListContent[16];
+	CONST_STRPTR CY_ChipsetListContent[MAX_CHIPSETS + 2]; // Show all, the chipsets and the end
 	// Information Window
 	APTR WI_Information;
 	APTR STR_WI_Information_Title;
@@ -137,6 +139,7 @@ struct ObjApp
 struct ObjApp *CreateApp(void);
 void DisposeApp(struct ObjApp *);
 
+APTR makeScreenshotImage(STRPTR);
 void createScreenshotGroup(struct ObjApp *);
 
 BOOL checkImageDatatype(STRPTR);

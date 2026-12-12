@@ -20,6 +20,12 @@
 - Changed the "Game" menu to "Selection"
 - Changed the "Open game folder" to "Open drawer"
 
+### Fixed
+
+- Reduced memory leaks
+- Fixed a crash when the chipset list had more than fifteen items
+- Reduced the number of main list redraws
+
 ## iGame 2.6.1 - [2026-05-03]
 ### Fixed
 - Fixed the screenshots being visible for the selected entry on MorphOS (#255)

@@ -80,11 +80,12 @@
 #define MAX_ARGUMENTS_SIZE 64
 #define MIN_TITLE_FILTER_CHARS 3
 #define MAX_CHIPSET_SIZE 16
-#define MAX_COLLECTION_NAME_SIZE 16
+#define MAX_COLLECTION_NAME_SIZE 24
 #define MAX_FILENAME_PREFIX_SIZE 64
 #define PREFS_SECTION_MAX_SIZE 256
-#define MAX_WINDOW_TITLE_SIZE 25
+#define MAX_WINDOW_TITLE_SIZE 33
 #define MAX_MENU_COLLECTIONS 25
+#define MAX_CHIPSETS 20 // In the chipset filter
 #define MENU_COLLECTION_ITEM_BASE 1000 // Return IDs of the collection menu items
 #define MENU_COLLECTIONS_FIXED_ITEMS 3 // Items of the Collections menu before the collections: Setup, Scan and a separator
 

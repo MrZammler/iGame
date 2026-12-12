@@ -292,15 +292,37 @@ static char *csv_append_str(char *p, const char *s)
 	return p;
 }
 
-void slavesListSaveToCSV(const char *filename)
+BOOL deleteFile(const char *path)
+{
+#ifdef __amigaos4__
+	return Delete((CONST_STRPTR)path) ? TRUE : FALSE;
+#else
+	return DeleteFile((CONST_STRPTR)path) ? TRUE : FALSE;
+#endif
+}
+
+/* Puts a file that was written completely in place of another, so a failed write never leaves half a file */
+BOOL replaceFile(const char *tmpPath, const char *path)
+{
+	if (check_path_exists((char *)path) && !deleteFile(path))
+		return FALSE;
+
+	return Rename((CONST_STRPTR)tmpPath, (CONST_STRPTR)path) ? TRUE : FALSE;
+}
+
+/* The list is written to a temporary file first, so the previous one stays safe if the writing fails */
+BOOL slavesListSaveToCSV(const char *filename)
 {
 	set(app->TX_Status, MUIA_Text_Contents, (const char*)GetMBString(MSG_SavingGamelist));
 
-	FILE *fpgames = fopen(filename, "w");
+	char tmpFilename[MAX_PATH_SIZE];
+	snprintf(tmpFilename, sizeof(tmpFilename), "%s.tmp", filename);
+
+	FILE *fpgames = fopen(tmpFilename, "w");
 	if (!fpgames)
 	{
 		msg_box((const char*)GetMBString(MSG_FailedOpeningGameslist));
-		return;
+		return FALSE;
 	}
 
 	/* Larger write buffer reduces AmigaDOS Write() calls (each is a message-passing round trip) */
@@ -334,8 +356,21 @@ void slavesListSaveToCSV(const char *filename)
 		currPtr = currPtr->next;
 	}
 
-	fclose(fpgames);
+	BOOL saved = !ferror(fpgames);
+	if (fclose(fpgames) != 0)
+		saved = FALSE;
 	free(iobuf);
+
+	if (saved)
+		saved = replaceFile(tmpFilename, filename);
+
+	if (!saved)
+	{
+		deleteFile(tmpFilename);
+		msg_box((const char*)GetMBString(MSG_ERR_SaveFile));
+	}
+
+	return saved;
 }
 
 /*

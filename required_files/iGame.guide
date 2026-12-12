@@ -398,7 +398,7 @@ Demos:Aga/1
  - @{b}igame.prefs@{ub}: It keeps the name of the default collection, in the "default_collection" entry, along with all the other settings.
 
 @{b}Names@{ub}
-A name can have up to 16 characters. When you click "Save" in the Collections window, iGame checks that there is no other csv file with the name of a new or renamed collection, or two collections that give the same filename, like "My Games" and "my_games". If there is one, a message is shown and nothing is saved until you change the name.
+A name can have up to 24 characters. When you click "Save" in the Collections window, iGame checks that there is no other csv file with the name of a new or renamed collection, or two collections that give the same filename, like "My Games" and "my_games". If there is one, a message is shown and nothing is saved until you change the name.
 
 If you rename a collection and click "Save", its csv file is renamed too. If you remove a collection and click "Save", its csv file is deleted. Nothing is renamed or deleted if you click "Cancel".
 
@@ -416,7 +416,7 @@ On the left side there is the list of the collections, with the buttons "+" and 
 
 On the right side there are the details of the selected collection:
 
- - @{b}Name@{ub}: The name of the collection, up to 16 characters. It changes as you type. It must have at least one letter or digit.
+ - @{b}Name@{ub}: The name of the collection, up to 24 characters. It changes as you type. It must have at least one letter or digit.
  - @{b}Mark as default@{ub}: If selected, this collection is loaded when iGame starts. When you mark a collection, the previous default one is unmarked. You can unmark it to have no default collection.
  - @{b}Paths@{ub}: The folders that are scanned for this collection. Use the file field to select a folder and click "Add" to add it to the list. To remove a path, select it and click "Remove". The same path cannot be added twice.
 
