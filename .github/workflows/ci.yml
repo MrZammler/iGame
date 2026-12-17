@@ -18,7 +18,7 @@ jobs:
     needs: compile
     runs-on: ubuntu-latest
     container:
-      image: walkero/docker4amigavbcc:latest-m68k
+      image: walkero/docker4amigavbcc:m68k-amigaos
     env:
       OS4DEPOT_PASSPHRASE: ${{ secrets.OS4DEPOT_PASSPHRASE }}
     steps:

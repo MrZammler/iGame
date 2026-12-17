@@ -11,12 +11,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { cpu: "000", image: "walkero/docker4amigavbcc:latest-m68k" }
-          - { cpu: "030", image: "walkero/docker4amigavbcc:latest-m68k" }
-          - { cpu: "040", image: "walkero/docker4amigavbcc:latest-m68k" }
-          - { cpu: "060", image: "walkero/docker4amigavbcc:latest-m68k" }
-          - { cpu: "OS4", image: "walkero/docker4amigavbcc:latest-ppc" }
-          - { cpu: "MOS", image: "walkero/docker4amigavbcc:latest-mos" }
+          - { cpu: "000", image: "walkero/docker4amigavbcc:m68k-amigaos" }
+          - { cpu: "030", image: "walkero/docker4amigavbcc:m68k-amigaos" }
+          - { cpu: "040", image: "walkero/docker4amigavbcc:m68k-amigaos" }
+          - { cpu: "060", image: "walkero/docker4amigavbcc:m68k-amigaos" }
+          - { cpu: "OS4", image: "walkero/docker4amigavbcc:ppc-amigaos" }
+          - { cpu: "MOS", image: "walkero/docker4amigavbcc:ppc-morphos" }
     container:
       image: ${{ matrix.image }}
     steps:
