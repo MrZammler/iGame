@@ -46,7 +46,10 @@
 #include "iGameExtern.h"
 #include "fsfuncs.h"
 #include "funcs.h"
+#include "collections.h"
+#include "WinCollections.h"
 #include "iGameGUI.h"
+#include "migrate.h"
 
 /* Increase stack size */
 #if defined(__amigaos4__)
@@ -131,6 +134,9 @@ int main(int argc, char **argv)
 		return RETURN_ERROR;
 	}
 
+	/* Migrate v2 to v3 collections before GUI creation */
+	migrate_v2_to_v3();
+
 	app = CreateApp();
 	if (app)
 	{
@@ -159,7 +165,7 @@ int main(int argc, char **argv)
 				break;
 
 			case MENU_SCAN:
-				scan_repositories();
+				scan_collection();
 				break;
 
 			case MENU_ADDGAME:
@@ -190,12 +196,17 @@ int main(int argc, char **argv)
 				set(app->WI_Settings, MUIA_Window_Open, TRUE);
 				break;
 
-			case MENU_REPOSITORIES:
-				set(app->WI_GameRepositories, MUIA_Window_Open, TRUE);
+			case MENU_COLLECTIONS_SETUP:
+				collections_window_open();
 				break;
 
 			case MENU_MUISETTINGS:
 				DoMethod(app->App, MUIM_Application_OpenConfigWindow, 0);
+				break;
+
+			default:
+				if (eventId >= MENU_COLLECTION_ITEM_BASE && eventId < MENU_COLLECTION_ITEM_BASE + MAX_MENU_COLLECTIONS)
+					collection_switch_by_menu_index(eventId - MENU_COLLECTION_ITEM_BASE);
 				break;
 		}
 

@@ -129,10 +129,6 @@ msgctxt "MSG_MNMainiGameSettings (//)"
 msgid "Settings..."
 msgstr "Ρυθμίσεις..."
 
-msgctxt "MSG_MNlabel2GameRepositories (//)"
-msgid "Repositories..."
-msgstr "Πηγές εισαγωγών..."
-
 msgctxt "MSG_MNMainMUISettings (//)"
 msgid "MUI Settings..."
 msgstr "Ρυθμίσεις MUI..."
@@ -188,22 +184,6 @@ msgstr "Αποθήκευση"
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
 msgstr "Ακύρωση"
-
-msgctxt "MSG_WI_GameRepositories (//)"
-msgid "Game Repositories"
-msgstr "Πηγές παιχνιδιών"
-
-msgctxt "MSG_BT_AddRepo (//)"
-msgid "Add"
-msgstr "Προσθήκη"
-
-msgctxt "MSG_BT_RemoveRepo (//)"
-msgid "Remove"
-msgstr "Αφαίρεση"
-
-msgctxt "MSG_BT_CloseRepoWindow (//)"
-msgid "Close"
-msgstr "Κλείσιμο"
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
 msgid "Add a Game"
@@ -383,10 +363,6 @@ msgstr "Σφάλμα κατά την εκτέλεση.\nΠαρακαλούμε, 
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
 msgstr "Αναζήτηση στο [%s]. Παρακαλούμε περιμένετε..."
-
-msgctxt "MSG_CouldNotCreateReposFile (//)"
-msgid "Could not create repos.prefs file!"
-msgstr "Αδύνατη η δημιουργία του repos.prefs αρχείου!"
 
 msgctxt "MSG_SelectGameFromList (//)"
 msgid "Please select an entry from the list."

@@ -53,14 +53,6 @@ struct ObjApp
 	APTR TX_PropertiesTooltypes;
 	APTR BT_PropertiesOK;
 	APTR BT_PropertiesCancel;
-	// Repositories Window
-	APTR WI_GameRepositories;
-	APTR PA_RepoPath;
-	APTR STR_PA_RepoPath;
-	APTR BT_AddRepo;
-	APTR LV_GameRepositories;
-	APTR BT_RemoveRepo;
-	APTR BT_CloseRepoWindow;
 	APTR WI_AddNonWHDLoad;
 	APTR STR_AddTitle;
 	APTR PA_AddGame;
@@ -118,6 +110,20 @@ struct ObjApp
 	APTR GR_WI_About_Links;
 	APTR TX_About;
 	APTR BT_AboutOK;
+	// Collections Window
+	APTR WI_Collections;
+	APTR LV_Collections;
+	APTR STR_CollectionName;
+	APTR CH_CollectionDefault;
+	APTR BT_CollectionsAdd;
+	APTR BT_CollectionsRemove;
+	APTR STR_CollectionRepoPath;
+	APTR PA_CollectionRepoPath;
+	APTR LV_CollectionRepoPaths;
+	APTR BT_CollectionPathAdd;
+	APTR BT_CollectionPathRemove;
+	APTR BT_CollectionsOK;
+	APTR BT_CollectionsCancel;
 };
 
 struct ObjApp *CreateApp(void);

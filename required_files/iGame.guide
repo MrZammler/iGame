@@ -17,6 +17,7 @@ iGame
 
 @{" Installation    " LINK "INST" 0} - How to install iGame
 @{" Usage           " LINK "USAG" 0} - Using iGame
+@{" Collections     " LINK "COLL" 0} - Multiple lists of games
 @{" igame.data file " LINK "IGDF" 0} - About igame.data files
 
 @{" Todo & Bugs     " LINK "TODO" 0} - Todo and known bugs
@@ -30,6 +31,7 @@ iGame is a front-end application for your WHDLoad games and demos collection. It
 
 @{b}Features@{ub}
 
+ - Multiple @{" collections " LINK "COLL" 0}, each one with its own paths to scan and its own list of games
  - Multiple WHDLoad slaves repositories on hard disk partitions
  - On-demand scanning in repositories for installed WHDLoad slaves (games, demos etc.)
  - Use games' tooltypes on a run
@@ -160,7 +162,7 @@ You can install iGame manually if you prefer. To complete that, you need to foll
 @{lindent 3}
 iGame saves its support files in its folder (PROGDIR:). We recommend you install it in its separate directory on your hard disk.
 
-If you upgrade from a previous release, the only thing you need to do is to copy the new executable over the previous one. Make sure to keep the igame.prefs, gameslist.csv, genres and repos.prefs files!
+If you upgrade from a previous release, the only thing you need to do is to copy the new executable over the previous one. Make sure to keep the igame.prefs, collections.prefs, genres files and all the .csv files (the lists of your @{" collections " LINK "COLL" 0}). If you upgrade from iGame 2.x, keep also gameslist.csv and repos.prefs, as they are needed to @{" import your old list " LINK "COLL" 0} the first time iGame 3 runs.
 
 @{b}NOTE:@{ub}
 
@@ -177,21 +179,24 @@ If the GuiGfx library is not used, there will be no scaling of the used screensh
 @{lindent 3}
 If you are new to iGame, and you would like a "fast first steps" guide, then we recommend you follow the next bullets:
 
-- Select from the menu "Settings > Game Repositories"
-- Add to the list the folders where you keep your WHDLoad games
-- Click the "Close" button
-- Select from the menu "Actions > Scan Repositories"
+- Select from the menu "Collections > Setup..."
+- Click the "+" button to add a collection and type its name
+- With the collection selected, add to the Paths list the folders where you keep your WHDLoad games
+- Click the "Save" button
+- Select your collection from the "Collections" menu, if it is not already selected
+- Select from the menu "Collections > Scan Collection"
 - As soon as the list appears double click on the game you want to play for this to start.
 
 That's all. It is so simple, isn't it?
 
 If you would like more details about all the available menus and windows, visit the following sections:
 
+@{" Collections              " LINK "COLL" 0}
 @{" Menus                    " LINK "MENUS" 0}
 @{" Main Window              " LINK "WINMAIN" 0}
 @{" Add a Game Window        " LINK "WINADDG" 0}
 @{" Settings Window          " LINK "WINSETS" 0}
-@{" Game Repositories Window " LINK "WINREPO" 0}
+@{" Collections Window       " LINK "WINCOLL" 0}
 @{" Properties Window        " LINK "WINPROP" 0}
 @{" Information Window       " LINK "WININFO" 0}
 
@@ -200,9 +205,6 @@ If you would like more details about all the available menus and windows, visit 
 @{lindent 3}
 @{b}Actions@{ub}
 @{lindent 6}
-@{u}Scan Repositories@{uu}
-If you select "Scan Repositories", iGame will scan the paths you added at the @{" Game Repositories " LINK "WINREPO" 0} window and will try to find your available WHDLoad games and demos. This method supports ONLY WHDLoad games and demos. iGame checks the .slave files, and based on them creates a list of games and demos, which are later shown in the @{" Main Window " LINK "WINMAIN" 0}.
-
 @{u}Add Game...@{uu}
 This menu opens the @{" Add a Game " LINK "WINADDG" 0} window, which helps you add games/demos or any other executable you want into iGame list. You can also categorize them based on genre.
 
@@ -214,6 +216,18 @@ This menu item shows information about the application, the version and date of 
 
 @{u}Quit@{uu}
 This menu item closes iGame.
+
+@{lindent 3}
+@{b}Collections@{ub}
+@{lindent 6}
+@{u}Setup...@{uu}
+This menu opens the @{" Collections " LINK "WINCOLL" 0} window, where you can add, rename and remove collections, set the one that is loaded when iGame starts and manage the paths each collection scans.
+
+@{u}Scan Collection (Amiga-R)@{uu}
+If you select "Scan Collection", iGame will scan the paths of the selected collection, as you set them in the @{" Collections " LINK "WINCOLL" 0} window, and will try to find your available WHDLoad games and demos. This method supports ONLY WHDLoad games and demos. iGame checks the .slave files, and based on them updates the list of the collection, which is saved in its csv file and shown in the @{" Main Window " LINK "WINMAIN" 0}. This menu item is disabled if no collection is selected, or if the selected collection has no paths.
+
+@{u}The collections list@{uu}
+Under a separator, all your collections are listed, with a check mark on the selected one. Select another to switch to it. Only the first 25 collections are shown in this menu. More about switching in the @{" Collections " LINK "COLL" 0} section.
 
 @{lindent 3}
 @{b}Game@{ub}
@@ -232,9 +246,6 @@ When you select "Open Game Dir", iGame will open a window on Workbench from the 
 @{lindent 6}
 @{u}Settings...@{uu}
 This menu opens the @{" Settings " LINK "WINSETS" 0} window, where you can configure how iGame will work for you, i.e. you can set the size of the screenshots etc…
-
-@{u}Game Repositories...@{uu}
-This menu opens the @{" Game Repositories " LINK "WINREPO" 0} window, where you can add/remove paths from your hard disk, where you keep your games and demos stored. These paths are useful for iGame only if they contain WHDLoad games/demos, and they are used to automatically recognize and build a list of them. If you make any changes to this list, you have to rescan the Game Repositories using the menu item "Actions > Scan Repositories".
 
 @{u}MUI Setting...@{uu}
 This menu opens the MUI Settings window, where you can change the look of MUI components for iGame.
@@ -256,9 +267,9 @@ Under the screenshot, there is the Chipset cycle box. Using that, the user can f
 
 Then the "Genres" list helps the user to filter the games based on the "Genre". There is also an "Unknown" selection, which shows the entries that do not have any Genre assigned.
 
-At the bottom, there is a read-only field which shows information about iGame, based on what you are doing. It is like a status bar, where useful information will be shown while you use iGame.
+At the bottom, there is a read-only field which shows information about iGame, based on what you are doing. It is like a status bar, where useful information will be shown while you use iGame. When a collection is loaded, it shows the number of its items.
 
-The Genre and Chipset lists get the information from the @{b}gameslist.csv@{ub} file. It can be automatically populated if the @{" igame.data files " LINK "IGDF" 0} are used and this is enabled in the settings window.
+The title of the window shows the name of the selected collection, for example "iGame - Amiga Games". The Genre and Chipset lists get the information from the csv file of the collection (see @{" Collections " LINK "COLL" 0}). It can be automatically populated if the @{" igame.data files " LINK "IGDF" 0} are used and this is enabled in the settings window.
 
 @ENDNODE
 @NODE "WINADDG" "Add a Game Window..."
@@ -268,15 +279,6 @@ This window opens from the menu "Actions > Add a Game". This is useful in cases 
 From this window, you can set the "Title" of the game/demo, select the path on HD of the executable and set its "Genre".
 
 Click OK if you are fine with your selections so that this new entry will be saved on the list. Click on "Cancel" if you changed your mind.
-
-@ENDNODE
-@NODE "WINREPO" "Game Repositories Window..."
-@{lindent 3}
-This window opens from the menu item "Settings > Game Repositories". There you can add your hard disk paths where you keep your WHDLoad games stored. These paths will be scanned when you select the menu item "Actions > Scan Repositories".
-
-This window has a file field at the top. Click on the folder button to select the path from your hard disk, and then click the button list to add it to the list below. If you want to remove a path, select it from the list and click the "Remove" button at the bottom of the window.
-
-When you finish the changes on the repositories list, click the "Close" button to close it. Remember that no changes on your game list will happen if you do not scan the repositories first, using the menu item "Actions > Scan Repositories".
 
 @ENDNODE
 @NODE "WINPROP" "Properties Window..."
@@ -341,6 +343,69 @@ The "Hide side panel" checkbox, if selected, hides the right side of the main wi
 The "Save" button saves the settings in the configuration file.
 The "Use" button applies the settings, except the ones that require restart iGame, as mentioned above, but if you close iGame, those changes are lost.
 The "Cancel" button closes the window and forgets the changes you did.
+
+@ENDNODE
+@NODE "COLL" "Collections"
+@{lindent 3}
+A collection is a separate list of games, demos or anything else you want to launch from iGame, with its own folders to scan. For example, you can have one collection for your Amiga games and another one for your demos, or even one for the C64 games that you run in an emulator.
+
+@{b}How to use collections@{ub}
+
+ 1. Open the @{" Collections " LINK "WINCOLL" 0} window from the menu "Collections > Setup..."
+ 2. Add a collection, give it a name and add the folders it will scan
+ 3. Click "Save"
+ 4. Select the collection from the "Collections" menu
+ 5. Select "Collections > Scan Collection" to create its list of games
+
+@{b}Starting iGame@{ub}
+When iGame starts, it loads the collection that is marked as default. If there is no default collection, iGame starts with empty lists. Mark one in the Collections window if you want it loaded on start. Only one collection can be the default one.
+
+@{b}Switching collections@{ub}
+Select another collection from the "Collections" menu. iGame saves the open collection (if the "Save stats on exit" setting is on), clears the lists and loads the new one. The genre and chipset lists and the filters are reset. The name of the selected collection is shown in the title of the main window. If a collection has not been scanned yet, its list is empty.
+
+@{b}Files@{ub}
+All the files are kept in the iGame folder (PROGDIR:).
+
+ - @{b}collections.prefs@{ub}: This is a text file with all the collections. The name of each collection is in square brackets, followed by its paths, one on each line. For example:
+
+@{lindent 6}
+[Amiga Games]
+Games:AGA
+Games:ECS
+
+[Demos]
+Demos:Aga/1
+
+@{lindent 3}
+ - @{b}<name>.csv@{ub}: The list of the games of a collection, in the same format as the old gameslist.csv. The filename is created from the name of the collection: it is converted to lowercase, spaces are replaced by an underscore and all the other special characters are removed. The collection "Amiga Games" uses the file amiga_games.csv. Do not rename or edit these files by hand.
+ - @{b}igame.prefs@{ub}: It keeps the name of the default collection, in the "default_collection" entry, along with all the other settings.
+
+@{b}Names@{ub}
+A name can have up to 16 characters. When you click "Save" in the Collections window, iGame checks that there is no other csv file with the name of a new or renamed collection, or two collections that give the same filename, like "My Games" and "my_games". If there is one, a message is shown and nothing is saved until you change the name.
+
+If you rename a collection and click "Save", its csv file is renamed too. If you remove a collection and click "Save", its csv file is deleted. Nothing is renamed or deleted if you click "Cancel".
+
+@{b}Importing the lists of iGame 2.x@{ub}
+When iGame 3 starts and it finds the gameslist.csv and the repos.prefs files, and there is no collections.prefs file, it creates the collection "Gameslist" automatically, sets it as the default one and copies the paths of repos.prefs in it. The gameslist.csv file is not changed, and it is the list of the new collection, as the name "Gameslist" gives the same filename. Everything is done silently, so you will find your games as they were.
+
+From then on, iGame does not use the old files for the import again. If you want to do the import again, delete the collections.prefs file. The repos.prefs file is not changed either, but its paths are not used for scanning anymore.
+
+@ENDNODE
+@NODE "WINCOLL" "Collections Window..."
+@{lindent 3}
+This window opens from the menu item "Collections > Setup...".
+
+On the left side there is the list of the collections, with the buttons "+" and "-" below it. Click "+" to add a new collection, named "New Collection", at the end of the list. Select a collection and click "-" to remove it. The collection that is currently loaded in iGame cannot be removed.
+
+On the right side there are the details of the selected collection:
+
+ - @{b}Name@{ub}: The name of the collection, up to 16 characters. It changes as you type. It must have at least one letter or digit.
+ - @{b}Mark as default@{ub}: If selected, this collection is loaded when iGame starts. When you mark a collection, the previous default one is unmarked. You can unmark it to have no default collection.
+ - @{b}Paths@{ub}: The folders that are scanned for this collection. Use the file field to select a folder and click "Add" to add it to the list. To remove a path, select it and click "Remove". The same path cannot be added twice.
+
+Click "Save" to keep all your changes and close the window. If a name is not accepted, a message explains it and the window stays open. Click "Cancel" or the close button of the window to revert everything you changed and close it.
+
+After you add paths, select the collection from the "Collections" menu and use "Collections > Scan Collection" to find its games.
 
 @ENDNODE
 @NODE "TODO" "Todo & Bugs"
