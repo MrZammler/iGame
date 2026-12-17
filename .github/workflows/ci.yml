@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    uses: ./.github/workflows/_compile.yml
+
+  test-release:
+    name: Create test release archive
+    needs: compile
+    runs-on: ubuntu-latest
+    container:
+      image: walkero/docker4amigavbcc:latest-m68k
+    env:
+      OS4DEPOT_PASSPHRASE: ${{ secrets.OS4DEPOT_PASSPHRASE }}
+    steps:
+      - name: Pull code
+        uses: actions/checkout@v4
+
+      - name: Download binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: iGame-*
+          merge-multiple: true
+
+      - name: Create the release archive
+        run: make -f Makefile.docker release
+
+      - name: Prepare test release
+        run: |
+          STAMP=$(date +'%Y%m%d%H%M')
+          mkdir test-release
+          cp iGame--$(date +'%Y%m%d').lha ./test-release/iGame-$STAMP.lha
+          sed -i "s/VERSION_TAG/nightly-$STAMP/" ./aminet.readme ./os4depot.readme
+          sed -i "s/OS4DEPOT_PASSPHRASE/$OS4DEPOT_PASSPHRASE/" ./os4depot.readme
+          cp ./os4depot.readme ./aminet.readme ./test-release/
+

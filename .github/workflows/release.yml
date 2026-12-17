@@ -1,0 +1,122 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  compile:
+    uses: ./.github/workflows/_compile.yml
+
+  package:
+    name: Create release archive
+    needs: compile
+    runs-on: ubuntu-latest
+    container:
+      image: walkero/docker4amigavbcc:latest-m68k
+    steps:
+      - name: Pull code
+        uses: actions/checkout@v4
+
+      - name: Download binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: iGame-*
+          merge-multiple: true
+
+      - name: Create the release archive
+        run: make -f Makefile.docker release DRONE_TAG=${{ github.ref_name }}
+
+      - name: Upload archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: iGame-lha
+          path: iGame-*.lha
+          if-no-files-found: error
+
+  github-release:
+    name: Publish GitHub release
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download archive
+        uses: actions/download-artifact@v4
+        with:
+          name: iGame-lha
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "iGame ${{ github.ref_name }}"
+          files: "iGame-*.lha"
+
+  aminet:
+    name: Upload to Aminet
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull code
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: aminet.readme
+
+      - name: Download archive
+        uses: actions/download-artifact@v4
+        with:
+          name: iGame-lha
+
+      - name: Prepare Aminet release
+        run: |
+          mkdir aminet-release
+          cp iGame-*.lha ./aminet-release/iGame.lha
+          sed "s/VERSION_TAG/${{ github.ref_name }}/" aminet.readme > ./aminet-release/iGame.readme
+
+      - name: Upload via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: main.aminet.net
+          port: 21
+          username: anonymous
+          password: walkero@gmail.com
+          protocol: ftp
+          server-dir: ./new/
+          local-dir: aminet-release/
+
+  os4depot:
+    name: Upload to OS4Depot
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull code
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: os4depot.readme
+
+      - name: Download archive
+        uses: actions/download-artifact@v4
+        with:
+          name: iGame-lha
+
+      - name: Prepare OS4Depot release
+        env:
+          OS4DEPOT_PASSPHRASE: ${{ secrets.OS4DEPOT_PASSPHRASE }}
+        run: |
+          mkdir os4depot-release
+          cp iGame-*.lha ./os4depot-release/iGame.lha
+          sed -e "s/VERSION_TAG/${{ github.ref_name }}/" -e "s/OS4DEPOT_PASSPHRASE/$OS4DEPOT_PASSPHRASE/" \
+            os4depot.readme > ./os4depot-release/iGame_lha.readme
+
+      - name: Upload via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: os4depot.net
+          port: 21
+          username: ftp
+          password: ""
+          protocol: ftp
+          server-dir: ./upload/
+          local-dir: os4depot-release/
