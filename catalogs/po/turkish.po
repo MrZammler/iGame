@@ -13,14 +13,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iGame.catalog 2.5 (26.05.2025)\n"
 "Report-Msgid-Bugs-To: http://URL/\n"
-"POT-Creation-Date: 2025-05-29 18:03+0000\n"
+"POT-Creation-Date: 2026-12-12 16:28+0000\n"
 "PO-Revision-Date: 2025-05-29 18:03+0000\n"
 "Last-Translator: \n"
-"Language-Team: türkçe\n"
+"Language-Team: Turkish <https://translate.igame.rocks/projects/igame/igame-"
+"app/tr/>\n"
+"Language: tr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: tr\n"
 
 msgctxt "MSG_AppDescription (//)"
 msgid "A front-end to WHDLoad"
@@ -38,9 +39,12 @@ msgctxt "MSG_MNlabel2Actions (//)"
 msgid "Actions"
 msgstr "Eylemler"
 
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
 msgctxt "MSG_MNlabelScan (//)"
-msgid "Scan Repositories"
-msgstr "Oyun Depolarını Tara"
+msgid "Scan Collection"
+msgstr "Oyun"
 
 msgctxt "MSG_MNlabelScanChar (//)"
 msgid "R_"
@@ -215,8 +219,19 @@ msgid "About iGame"
 msgstr "iGame Hakkında"
 
 msgctxt "MSG_TX_About (//)"
-msgid "Emmanuel Vasilakis (mrzammler@mm.st)\n& Contributors\n\n"
-msgstr " Emmanuel Vasilakis (mrzammler@mm.st)\n\nKatkıda Bulunanlar:\nDimitris Panokostas (midwan@gmail.com)\nGeorge Sokianos (walkero@gmail.com)\nChris Charabaruk (chris+igame@charabaruk.com)\nJavier R. Santurde (tolkien)\n\n"
+msgid ""
+"Emmanuel Vasilakis (mrzammler@mm.st)\n"
+"& Contributors\n"
+"\n"
+msgstr ""
+" Emmanuel Vasilakis (mrzammler@mm.st)\n"
+"\n"
+"Katkıda Bulunanlar:\n"
+"Dimitris Panokostas (midwan@gmail.com)\n"
+"George Sokianos (walkero@gmail.com)\n"
+"Chris Charabaruk (chris+igame@charabaruk.com)\n"
+"Javier R. Santurde (tolkien)\n"
+"\n"
 
 msgctxt "MSG_BT_AboutOK (//)"
 msgid "OK"
@@ -318,8 +333,11 @@ msgctxt "MSG_GameExecutable (//)"
 msgid "Select executable..."
 msgstr "Çalıştırılabilir Oyun Dosyasını seç..."
 
+#, fuzzy
+#| msgctxt "MSG_TotalNumberOfGames (//)"
+#| msgid "Total %d games."
 msgctxt "MSG_TotalNumberOfGames (//)"
-msgid "Total %d games."
+msgid "Total %d items."
 msgstr "Toplam oyun %d."
 
 msgctxt "MSG_UnknownGenre (//)"
@@ -351,8 +369,12 @@ msgid "Running %s..."
 msgstr "%s çalıştırılıyor"
 
 msgctxt "MSG_ErrorExecutingWhdload (//)"
-msgid "Error while executing the selected entry.\nPlease make sure WHDLoad is in your path."
-msgstr "WHDload veya oyunu yürütürken hata.\n Lütfen Whdload uygulumasının c dizininde olduğunu doğrulayın."
+msgid ""
+"Error while executing the selected entry.\n"
+"Please make sure WHDLoad is in your path."
+msgstr ""
+"WHDload veya oyunu yürütürken hata.\n"
+" Lütfen Whdload uygulumasının c dizininde olduğunu doğrulayın."
 
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
@@ -429,3 +451,182 @@ msgstr "Kayıt listesi yükleniyor. Lütfen bekleyin."
 msgctxt "MSG_ICONPICTURESTORE_FAILED (//)"
 msgid "Could not store default picture icon"
 msgstr "Varsayılan resim simgesi saklanamadı"
+
+#, fuzzy
+#| msgctxt "MSG_STR_PropertiesGameTitleTitle (//)"
+#| msgid "Title:"
+msgctxt "MSG_LV_GAMESLIST_TITLE (//)"
+msgid "Title"
+msgstr "Başlık"
+
+msgctxt "MSG_LV_GAMESLIST_YEAR (//)"
+msgid "Year"
+msgstr ""
+
+msgctxt "MSG_LV_GAMESLIST_PLAYERS (//)"
+msgid "Players"
+msgstr ""
+
+msgctxt "MSG_LA_UseIgameDataTitle (//)"
+msgid "Prefer igame.data"
+msgstr ""
+
+msgctxt "MSG_WI_Information (//)"
+msgid "Item information"
+msgstr ""
+
+msgctxt "MSG_MNMainIformation (//)"
+msgid "Information..."
+msgstr ""
+
+msgctxt "MSG_LA_ReleaseYear (//)"
+msgid "Release year:"
+msgstr ""
+
+msgctxt "MSG_LA_ReleasedBy (//)"
+msgid "Released by:"
+msgstr ""
+
+msgctxt "MSG_LA_Chipset (//)"
+msgid "Chipset:"
+msgstr ""
+
+msgctxt "MSG_LA_NoOfPlayers (//)"
+msgid "No of players:"
+msgstr ""
+
+#, fuzzy
+#| msgctxt "MSG_LA_PropertiesTimesPlayed (//)"
+#| msgid "Times Played:"
+msgctxt "MSG_LA_TimesPlayed (//)"
+msgid "Times played:"
+msgstr "Oynanan Süre:"
+
+#, fuzzy
+#| msgctxt "MSG_CH_PropertiesFavorite (//)"
+#| msgid "Favourite:"
+msgctxt "MSG_LA_Favourite (//)"
+msgid "Favourite"
+msgstr "Favori:"
+
+#, fuzzy
+#| msgctxt "MSG_CH_PropertiesHidden (//)"
+#| msgid "Hidden:"
+msgctxt "MSG_LA_Hidden (//)"
+msgid "Hidden"
+msgstr "Gizli:"
+
+msgctxt "MSG_GR_LinksTitle (//)"
+msgid "Links"
+msgstr ""
+
+msgctxt "MSG_ItemExecutableOrSlave (//)"
+msgid "Select the slave or the executable file"
+msgstr ""
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_MNlabelCollections (//)"
+msgid "Collections"
+msgstr "Oyun"
+
+msgctxt "MSG_MNCollectionsSetup (//)"
+msgid "Setup..."
+msgstr ""
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_WI_Collections (//)"
+msgid "Collections"
+msgstr "Oyun"
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_LA_Collections (//)"
+msgid "Collections:"
+msgstr "Oyun"
+
+msgctxt "MSG_BT_CollectionsAdd (//)"
+msgid "+"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionsRemove (//)"
+msgid "-"
+msgstr ""
+
+msgctxt "MSG_LA_CollectionName (//)"
+msgid "Name:"
+msgstr ""
+
+msgctxt "MSG_CH_CollectionDefault (//)"
+msgid "Mark as default"
+msgstr ""
+
+#, fuzzy
+#| msgctxt "MSG_LA_AddGamePath (//)"
+#| msgid "Path:"
+msgctxt "MSG_LA_CollectionPaths (//)"
+msgid "Paths"
+msgstr "Yol:"
+
+#, fuzzy
+#| msgctxt "MSG_BT_PropertiesOK (//)"
+#| msgid "Save"
+msgctxt "MSG_BT_CollectionsSAVE (//)"
+msgid "Save"
+msgstr "Tamam"
+
+#, fuzzy
+#| msgctxt "MSG_BT_PropertiesCancel (//)"
+#| msgid "Cancel"
+msgctxt "MSG_BT_CollectionsCancel (//)"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_DefaultCollectionName (//)"
+msgid "New Collection"
+msgstr "Oyun"
+
+msgctxt "MSG_BT_CollectionPathAdd (//)"
+msgid "Add"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionPathRemove (//)"
+msgid "Remove"
+msgstr ""
+
+msgctxt "MSG_ERR_CollectionPathExists (//)"
+msgid "This path already exists in the collection."
+msgstr ""
+
+#, fuzzy
+#| msgctxt "MSG_TitleAlreadyExists (//)"
+#| msgid "The title you selected, already exists."
+msgctxt "MSG_ERR_CollectionCsvExists (//)"
+msgid "A csv file named %s already exists."
+msgstr "Seçtiğiniz başlık zaten var."
+
+msgctxt "MSG_GR_ListsTitle (//)"
+msgid "Lists"
+msgstr ""
+
+msgctxt "MSG_LA_VisibleColumns (//)"
+msgid "Visible columns in main list"
+msgstr ""
+
+#, fuzzy
+#| msgctxt "MSG_FailedOpeningGameslist (//)"
+#| msgid "Could not open gameslist file!"
+msgctxt "MSG_ERR_SaveFile (//)"
+msgid "Could not save the file!"
+msgstr "Oyun listesi dosyası açılamadı!"
+
+#~ msgctxt "MSG_MNlabelScan (//)"
+#~ msgid "Scan Repositories"
+#~ msgstr "Oyun Depolarını Tara"
