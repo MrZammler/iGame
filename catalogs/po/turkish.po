@@ -180,11 +180,11 @@ msgstr "Araç türleri"
 
 msgctxt "MSG_BT_PropertiesOK (//)"
 msgid "Save"
-msgstr "Tamam"
+msgstr "Kaydet"
 
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal"
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
 msgid "Add a Game"
@@ -212,7 +212,7 @@ msgstr "Tamam"
 
 msgctxt "MSG_BT_AddGameCancel (//)"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal"
 
 msgctxt "MSG_WI_About (//)"
 msgid "About iGame"
@@ -323,7 +323,7 @@ msgstr "Kullan"
 
 msgctxt "MSG_BT_SettingsCancel (//)"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal"
 
 msgctxt "MSG_SelectDir (//)"
 msgid "Select path..."
@@ -529,103 +529,103 @@ msgstr ""
 #| msgid "Selection"
 msgctxt "MSG_MNlabelCollections (//)"
 msgid "Collections"
-msgstr "Oyun"
+msgstr "Koleksiyonlar"
 
 msgctxt "MSG_MNCollectionsSetup (//)"
 msgid "Setup..."
-msgstr ""
+msgstr "Ayarlar..."
 
 #, fuzzy
 #| msgctxt "MSG_MNlabel2Game (//)"
 #| msgid "Selection"
 msgctxt "MSG_WI_Collections (//)"
 msgid "Collections"
-msgstr "Oyun"
+msgstr "Koleksiyonlar"
 
 #, fuzzy
 #| msgctxt "MSG_MNlabel2Game (//)"
 #| msgid "Selection"
 msgctxt "MSG_LA_Collections (//)"
 msgid "Collections:"
-msgstr "Oyun"
+msgstr "Koleksiyonlar:"
 
 msgctxt "MSG_BT_CollectionsAdd (//)"
 msgid "+"
-msgstr ""
+msgstr "+"
 
 msgctxt "MSG_BT_CollectionsRemove (//)"
 msgid "-"
-msgstr ""
+msgstr "-"
 
 msgctxt "MSG_LA_CollectionName (//)"
 msgid "Name:"
-msgstr ""
+msgstr "Ad:"
 
 msgctxt "MSG_CH_CollectionDefault (//)"
 msgid "Mark as default"
-msgstr ""
+msgstr "Varsayılan olarak işaretle"
 
 #, fuzzy
 #| msgctxt "MSG_LA_AddGamePath (//)"
 #| msgid "Path:"
 msgctxt "MSG_LA_CollectionPaths (//)"
 msgid "Paths"
-msgstr "Yol:"
+msgstr "Yollar"
 
 #, fuzzy
 #| msgctxt "MSG_BT_PropertiesOK (//)"
 #| msgid "Save"
 msgctxt "MSG_BT_CollectionsSAVE (//)"
 msgid "Save"
-msgstr "Tamam"
+msgstr "Kaydet"
 
 #, fuzzy
 #| msgctxt "MSG_BT_PropertiesCancel (//)"
 #| msgid "Cancel"
 msgctxt "MSG_BT_CollectionsCancel (//)"
 msgid "Cancel"
-msgstr "Vazgeç"
+msgstr "İptal"
 
 #, fuzzy
 #| msgctxt "MSG_MNlabel2Game (//)"
 #| msgid "Selection"
 msgctxt "MSG_DefaultCollectionName (//)"
 msgid "New Collection"
-msgstr "Oyun"
+msgstr "Yeni koleksiyon"
 
 msgctxt "MSG_BT_CollectionPathAdd (//)"
 msgid "Add"
-msgstr ""
+msgstr "Ekle"
 
 msgctxt "MSG_BT_CollectionPathRemove (//)"
 msgid "Remove"
-msgstr ""
+msgstr "Kaldır"
 
 msgctxt "MSG_ERR_CollectionPathExists (//)"
 msgid "This path already exists in the collection."
-msgstr ""
+msgstr "Bu yol koleksiyonda zaten mevcut."
 
 #, fuzzy
 #| msgctxt "MSG_TitleAlreadyExists (//)"
 #| msgid "The title you selected, already exists."
 msgctxt "MSG_ERR_CollectionCsvExists (//)"
 msgid "A csv file named %s already exists."
-msgstr "Seçtiğiniz başlık zaten var."
+msgstr "%s adlı bir CSV dosyası zaten mevcut."
 
 msgctxt "MSG_GR_ListsTitle (//)"
 msgid "Lists"
-msgstr ""
+msgstr "Listeler"
 
 msgctxt "MSG_LA_VisibleColumns (//)"
 msgid "Visible columns in main list"
-msgstr ""
+msgstr "Ana listedeki görünür sütunlar"
 
 #, fuzzy
 #| msgctxt "MSG_FailedOpeningGameslist (//)"
 #| msgid "Could not open gameslist file!"
 msgctxt "MSG_ERR_SaveFile (//)"
 msgid "Could not save the file!"
-msgstr "Oyun listesi dosyası açılamadı!"
+msgstr "Dosya kaydedilemedi!"
 
 #~ msgctxt "MSG_MNlabelScan (//)"
 #~ msgid "Scan Repositories"
