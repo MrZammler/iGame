@@ -23,6 +23,10 @@
 #include <libraries/mui.h>
 #include <clib/alib_protos.h>
 #include <proto/muimaster.h>
+
+#ifdef __morphos__
+#define SDI_TRAP_LIB
+#endif
 #include <SDI_hook.h>
 
 #define iGame_NUMBERS
