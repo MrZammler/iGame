@@ -17,8 +17,7 @@ jobs:
     needs: compile
     runs-on: ubuntu-latest
     container:
-      image: walkero/docker4amigavbcc:latest-m68k
-      options: --pull always
+      image: walkero/docker4amigavbcc:m68k-amigaos
     steps:
       - name: Pull code
         uses: actions/checkout@v4
