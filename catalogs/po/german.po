@@ -13,14 +13,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: iGame.catalog 2.5 (26.05.2025)\n"
 "Report-Msgid-Bugs-To: http://URL/\n"
-"POT-Creation-Date: 2025-05-29 18:03+0000\n"
+"POT-Creation-Date: 2026-12-12 16:28+0000\n"
 "PO-Revision-Date: 2025-05-29 18:03+0000\n"
 "Last-Translator: \n"
-"Language-Team: german\n"
+"Language-Team: German <https://translate.igame.rocks/projects/igame/igame-"
+"app/de/>\n"
+"Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: de\n"
 
 msgctxt "MSG_AppDescription (//)"
 msgid "A front-end to WHDLoad"
@@ -38,9 +39,12 @@ msgctxt "MSG_MNlabel2Actions (//)"
 msgid "Actions"
 msgstr "Aktionen"
 
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
 msgctxt "MSG_MNlabelScan (//)"
-msgid "Scan Repositories"
-msgstr "Verzeichnis scannen"
+msgid "Scan Collection"
+msgstr "Spiel"
 
 msgctxt "MSG_MNlabelScanChar (//)"
 msgid "R_"
@@ -95,7 +99,7 @@ msgid "Q_"
 msgstr "Q_"
 
 msgctxt "MSG_MNlabel2Game (//)"
-msgid "Game"
+msgid "Selection"
 msgstr "Spiel"
 
 msgctxt "MSG_MNMainMenuDuplicate (//)"
@@ -176,11 +180,11 @@ msgstr "Tooltypes"
 
 msgctxt "MSG_BT_PropertiesOK (//)"
 msgid "Save"
-msgstr "speichern"
+msgstr "Speichern"
 
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
-msgstr "Abbruch"
+msgstr "Abbrechen"
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
 msgid "Add a Game"
@@ -208,15 +212,21 @@ msgstr "OK"
 
 msgctxt "MSG_BT_AddGameCancel (//)"
 msgid "Cancel"
-msgstr "Abbruch"
+msgstr "Abbrechen"
 
 msgctxt "MSG_WI_About (//)"
 msgid "About iGame"
 msgstr "über iGame"
 
 msgctxt "MSG_TX_About (//)"
-msgid "Emmanuel Vasilakis (mrzammler@mm.st)\n& Contributors\n\n"
-msgstr "Emmanuel Vasilakis (mrzammler@mm.st)\n& Contributors\n\n"
+msgid ""
+"Emmanuel Vasilakis (mrzammler@mm.st)\n"
+"& Contributors\n"
+"\n"
+msgstr ""
+"Emmanuel Vasilakis (mrzammler@mm.st)\n"
+"& Contributors\n"
+"\n"
 
 msgctxt "MSG_BT_AboutOK (//)"
 msgid "OK"
@@ -283,7 +293,7 @@ msgid "No Smart Spaces"
 msgstr "keine Smart Spaces"
 
 msgctxt "MSG_GR_MiscTitle (//)"
-msgid "Misc"
+msgid "Miscellaneous"
 msgstr "Sonstiges"
 
 msgctxt "MSG_LA_SaveStatsOnExit (//)"
@@ -300,7 +310,7 @@ msgstr "Seitenpanel ausblenden"
 
 msgctxt "MSG_BT_SettingsSave (//)"
 msgid "Save"
-msgstr "speichern"
+msgstr "Speichern"
 
 msgctxt "MSG_BT_SettingsUse (//)"
 msgid "Use"
@@ -308,7 +318,7 @@ msgstr "benutze"
 
 msgctxt "MSG_BT_SettingsCancel (//)"
 msgid "Cancel"
-msgstr "Abbruch"
+msgstr "Abbrechen"
 
 msgctxt "MSG_SelectDir (//)"
 msgid "Select path..."
@@ -318,8 +328,11 @@ msgctxt "MSG_GameExecutable (//)"
 msgid "Select executable..."
 msgstr "wähle exe..."
 
+#, fuzzy
+#| msgctxt "MSG_TotalNumberOfGames (//)"
+#| msgid "Total %d games."
 msgctxt "MSG_TotalNumberOfGames (//)"
-msgid "Total %d games."
+msgid "Total %d items."
 msgstr "Total %d Spiele."
 
 msgctxt "MSG_UnknownGenre (//)"
@@ -351,8 +364,12 @@ msgid "Running %s..."
 msgstr "lief %s..."
 
 msgctxt "MSG_ErrorExecutingWhdload (//)"
-msgid "Error while executing the selected entry.\nPlease make sure WHDLoad is in your path."
-msgstr "Fehler beim Ausführen des ausgewählten Eintrags.\nBitte stellen Sie sicher, dass sich WHDLoad in Ihrem Pfad befindet."
+msgid ""
+"Error while executing the selected entry.\n"
+"Please make sure WHDLoad is in your path."
+msgstr ""
+"Fehler beim Ausführen des ausgewählten Eintrags.\n"
+"Bitte stellen Sie sicher, dass sich WHDLoad in Ihrem Pfad befindet."
 
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
@@ -399,7 +416,7 @@ msgid "Display favourites on start"
 msgstr "Favoriten beim Start anzeigen"
 
 msgctxt "MSG_MNMainOpenCurrentDir (//)"
-msgid "Open game folder"
+msgid "Open drawer"
 msgstr "Spieleordner öffnen"
 
 msgctxt "MSG_MNMainOpenCurrentDirChar (//)"
@@ -489,3 +506,110 @@ msgstr "Links"
 msgctxt "MSG_ItemExecutableOrSlave (//)"
 msgid "Select the slave or the executable file"
 msgstr "Wählen Sie die slave oder die ausführbare Datei"
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_MNlabelCollections (//)"
+msgid "Collections"
+msgstr "Sammlungen"
+
+msgctxt "MSG_MNCollectionsSetup (//)"
+msgid "Setup..."
+msgstr "Einstellungen..."
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_WI_Collections (//)"
+msgid "Collections"
+msgstr "Sammlungen"
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_LA_Collections (//)"
+msgid "Collections:"
+msgstr "Sammlungen:"
+
+msgctxt "MSG_BT_CollectionsAdd (//)"
+msgid "+"
+msgstr "+"
+
+msgctxt "MSG_BT_CollectionsRemove (//)"
+msgid "-"
+msgstr "-"
+
+msgctxt "MSG_LA_CollectionName (//)"
+msgid "Name:"
+msgstr "Name:"
+
+msgctxt "MSG_CH_CollectionDefault (//)"
+msgid "Mark as default"
+msgstr "Als Standard markieren"
+
+#, fuzzy
+#| msgctxt "MSG_LA_AddGamePath (//)"
+#| msgid "Path:"
+msgctxt "MSG_LA_CollectionPaths (//)"
+msgid "Paths"
+msgstr "Pfade"
+
+#, fuzzy
+#| msgctxt "MSG_BT_PropertiesOK (//)"
+#| msgid "Save"
+msgctxt "MSG_BT_CollectionsSAVE (//)"
+msgid "Save"
+msgstr "Speichern"
+
+#, fuzzy
+#| msgctxt "MSG_BT_PropertiesCancel (//)"
+#| msgid "Cancel"
+msgctxt "MSG_BT_CollectionsCancel (//)"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#, fuzzy
+#| msgctxt "MSG_MNlabel2Game (//)"
+#| msgid "Selection"
+msgctxt "MSG_DefaultCollectionName (//)"
+msgid "New Collection"
+msgstr "Neue Sammlung"
+
+msgctxt "MSG_BT_CollectionPathAdd (//)"
+msgid "Add"
+msgstr "Hinzufügen"
+
+msgctxt "MSG_BT_CollectionPathRemove (//)"
+msgid "Remove"
+msgstr "Entfernen"
+
+msgctxt "MSG_ERR_CollectionPathExists (//)"
+msgid "This path already exists in the collection."
+msgstr "Dieser Pfad ist bereits in der Sammlung enthalten."
+
+#, fuzzy
+#| msgctxt "MSG_TitleAlreadyExists (//)"
+#| msgid "The title you selected, already exists."
+msgctxt "MSG_ERR_CollectionCsvExists (//)"
+msgid "A csv file named %s already exists."
+msgstr "Eine CSV-Datei namens %s ist bereits vorhanden."
+
+msgctxt "MSG_GR_ListsTitle (//)"
+msgid "Lists"
+msgstr "Listen"
+
+msgctxt "MSG_LA_VisibleColumns (//)"
+msgid "Visible columns in main list"
+msgstr "Sichtbare Spalten in der Hauptliste"
+
+#, fuzzy
+#| msgctxt "MSG_FailedOpeningGameslist (//)"
+#| msgid "Could not open gameslist file!"
+msgctxt "MSG_ERR_SaveFile (//)"
+msgid "Could not save the file!"
+msgstr "Datei konnte nicht gespeichert werden!"
+
+#~ msgctxt "MSG_MNlabelScan (//)"
+#~ msgid "Scan Repositories"
+#~ msgstr "Verzeichnis scannen"

@@ -80,11 +80,12 @@
 #define MAX_ARGUMENTS_SIZE 64
 #define MIN_TITLE_FILTER_CHARS 3
 #define MAX_CHIPSET_SIZE 16
-#define MAX_COLLECTION_NAME_SIZE 16
+#define MAX_COLLECTION_NAME_SIZE 24
 #define MAX_FILENAME_PREFIX_SIZE 64
 #define PREFS_SECTION_MAX_SIZE 256
-#define MAX_WINDOW_TITLE_SIZE 25
+#define MAX_WINDOW_TITLE_SIZE 33
 #define MAX_MENU_COLLECTIONS 25
+#define MAX_CHIPSETS 20 // In the chipset filter
 #define MENU_COLLECTION_ITEM_BASE 1000 // Return IDs of the collection menu items
 #define MENU_COLLECTIONS_FIXED_ITEMS 3 // Items of the Collections menu before the collections: Setup, Scan and a separator
 
@@ -106,6 +107,8 @@ typedef struct settings
 	int start_with_favorites;
 	int useIgameDataTitle;
 	int show_url_links;
+	int show_year_column;     // Visible columns of the main list
+	int show_players_column;
 	char default_collection[MAX_COLLECTION_NAME_SIZE + 1];
 	int lastScanSetup;  // It keeps info of the settings on the last scan
 							// that influence the item data

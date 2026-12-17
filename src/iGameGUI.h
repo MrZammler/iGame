@@ -29,13 +29,17 @@
 /* Types */
 #include <exec/types.h>
 
+#include "iGameExtern.h"
+
 struct ObjApp
 {
 	APTR App;
 	APTR WI_MainWindow;
 	APTR MN_MainMenu;
 	APTR STR_Filter;
+	APTR GR_main;
 	APTR GR_leftpanel;
+	APTR BL_Balance;
 	APTR GR_sidepanel;
 	APTR GR_spacedScreenshot;
 	APTR IM_GameImage_0;
@@ -76,6 +80,12 @@ struct ObjApp
 	APTR BT_SettingsSave;
 	APTR BT_SettingsUse;
 	APTR BT_SettingsCancel;
+	APTR LV_SettingsSections;
+	APTR CH_ListYear;
+	APTR CH_ListPlayers;
+	APTR GR_SettingsPages;
+	APTR GR_ScreenshotSize;
+	APTR GR_CustomSize;
 	CONST_STRPTR STR_TX_Status;
 	CONST_STRPTR STR_TX_PropertiesTimesPlayed;
 	CONST_STRPTR STR_TX_PropertiesSlavePath;
@@ -85,7 +95,7 @@ struct ObjApp
 	CONST_STRPTR CY_ScreenshotSizeContent[4];
 	CONST_STRPTR RA_TitlesFromContent[3];
 	CONST_STRPTR CY_FilterListContent[6];
-	CONST_STRPTR CY_ChipsetListContent[16];
+	CONST_STRPTR CY_ChipsetListContent[MAX_CHIPSETS + 2]; // Show all, the chipsets and the end
 	// Information Window
 	APTR WI_Information;
 	APTR STR_WI_Information_Title;
@@ -128,6 +138,9 @@ struct ObjApp
 
 struct ObjApp *CreateApp(void);
 void DisposeApp(struct ObjApp *);
+
+APTR makeScreenshotImage(STRPTR);
+void createScreenshotGroup(struct ObjApp *);
 
 BOOL checkImageDatatype(STRPTR);
 

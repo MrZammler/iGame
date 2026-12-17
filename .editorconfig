@@ -23,3 +23,6 @@ indent_size = 2
 
 [*.json]
 indent_style = space
+
+[required_files/Install-iGame]
+charset = latin1

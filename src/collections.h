@@ -56,8 +56,7 @@ void collection_remove(collection *);
 
 /* Collection preferences I/O */
 void load_collections_prefs(void);
-void save_collections_prefs(void);
-void save_default_collection_to_prefs(collection *);
+BOOL save_collections_prefs(void);
 
 /* Collection name utilities */
 BOOL canonicalize_collection_name(const char *, char *, int);

@@ -266,29 +266,12 @@ void add_spaces_to_string(const char* input, char *result, int resultSize)
 	free(output);
 }
 
-STRPTR substring(STRPTR string, int position, int length)
+/* Removes the last count characters of the string, in place */
+void cutEnd(char *string, size_t count)
 {
-	STRPTR p;
-	unsigned int c;
-	if (position < 0) position = 0;
-	if (length < 0) length = strlen(string) + length;
+	const size_t length = strlen(string);
 
-	p = malloc(length+1);
-
-	if (p == NULL)
-	{
-		return NULL;
-	}
-
-	for (c = 0; c < length; c++)
-	{
-		*(p+c) = *(string + position);
-		string++;
-	}
-
-	*(p+c) = '\0';
-
-	return p;
+	string[length > count ? length - count : 0] = '\0';
 }
 
 STRPTR GetMBString(ULONG refId)

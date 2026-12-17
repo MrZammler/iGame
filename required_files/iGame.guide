@@ -7,7 +7,7 @@
 @{jcenter}
 iGame
 =============================================
-(c) 2005-2025 Emmanuel Vasilakis
+(c) 2005-2026 Emmanuel Vasilakis
 @{jleft}
 @{lindent 3}
 @{" Introduction    " LINK "INTR" 0} - About iGame
@@ -230,7 +230,7 @@ If you select "Scan Collection", iGame will scan the paths of the selected colle
 Under a separator, all your collections are listed, with a check mark on the selected one. Select another to switch to it. Only the first 25 collections are shown in this menu. More about switching in the @{" Collections " LINK "COLL" 0} section.
 
 @{lindent 3}
-@{b}Game@{ub}
+@{b}Selection@{ub}
 @{lindent 6}
 @{u}Properties...@{uu}
 This menu opens the @{" Properties " LINK "WINPROP" 0} window, where you can set the icon properties. If no entry is selected, an error message is shown.
@@ -238,8 +238,8 @@ This menu opens the @{" Properties " LINK "WINPROP" 0} window, where you can set
 @{u}Information...@{uu}
 This menu opens the @{" Information " LINK "WININFO" 0} window, where you can set more information for the selected entry, like the category, set it as favourite etc. If no entry is selected, an error message is shown.
 
-@{u}Open Game Dir@{uu}
-When you select "Open Game Dir", iGame will open a window on Workbench from the selected entry. This is useful when you need to check a manual or a guide that comes along with the game or demo.
+@{u}Open drawer@{uu}
+When you select "Open drawer", iGame will open a window on Workbench from the selected entry. This is useful when you need to check a manual or a guide that comes along with the game or demo.
 
 @{lindent 3}
 @{b}Settings@{ub}
@@ -259,7 +259,7 @@ At the top, there is the "Filter" field which is used to filter the list of entr
 
 On the left side, there is a filter select box and the entries list. The filter select box helps to filter the entries by "Last played", "Favourites", "Most Played" and "Never Played".
 
-The entries list holds the entries (games, demos etc.) based on the filtering. With a double click on an entry, it is executed. If you want to add some information on an entry using the "Game > Properties..." menu, that's the list where you have to select it first. The list has 3 columns, where the first one has the title, the second one shows the year of release and the third column shows the maximum number of players that can play. iGame uses @{" igame.data files " LINK "IGDF" 0} to gather that information. By clicking on their title, the sorting of the list can change.
+The entries list holds the entries (games, demos etc.) based on the filtering. With a double click on an entry, it is executed. If you want to add some information on an entry using the "Selection > Properties..." menu, that's the list where you have to select it first. The list has 3 columns, where the first one has the title, the second one shows the year of release and the third column shows the maximum number of players that can play. iGame uses @{" igame.data files " LINK "IGDF" 0} to gather that information. By clicking on their title, the sorting of the list can change.
 
 At the top-right side, there is a screenshot of the selected entry. For the screenshot, iGame uses an image file, which must be in the same folder as the game/demo, named @{b}igame.iff@{ub}. If no screenshot is available, then the entry icon is shown. You can disable the screenshots from the @{" Settings Window " LINK "WINSETS" 0}.
 
@@ -283,7 +283,7 @@ Click OK if you are fine with your selections so that this new entry will be sav
 @ENDNODE
 @NODE "WINPROP" "Properties Window..."
 @{lindent 3}
-This window opens from the menu item "Game > Properties". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can change the icon properties of an entry.
+This window opens from the menu item "Selection > Properties". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can change the icon properties of an entry.
 
 From the top, the first string shows the title of the selected game/demo. This can be changed from the @{" Information " LINK "WININFO" 0} window.
 
@@ -294,7 +294,7 @@ After that, there is a big text area, showing the icon tooltypes. This is extrem
 @ENDNODE
 @NODE "WININFO" "Information Window..."
 @{lindent 3}
-This window opens from the menu item "Game > Information". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can view and change some of the selected entry information.
+This window opens from the menu item "Selection > Information". For this to work you have to have an entry selected at the games list on the main window; otherwise, an error message will show up. Through this window, you can view and change some of the selected entry information.
 
 From the top, the first field is the entry title, which you can change if you like.
 
@@ -315,34 +315,114 @@ The iGame settings window opens from the menu item "Settings > Settings...". The
 
 If you have different instances of iGame, and you would like to keep the same preferences for all of them, then move the "igame.prefs" into ENVARC:. Since version 2.2.0 iGame checks for the "igame.prefs" file first in ENVARC: folder. If it is found, then this is used instead of the one in its folder.
 
-The settings window has three separate sections:
+The settings window has a list of the sections on the left, and the options of the selected section are shown on the right. Click on a section of the list to see its options. The window can be resized. The "Save", "Use" and "Cancel" buttons at the bottom apply to all the sections. If you press the Help key over the options of a section, you will get the information of that section. The sections are:
 
-@{u}Screenshots@{uu}
-The first checkbox here, named "Hide Screenshots", disables the screenshot part of the main window. iGame window will be refreshed to show/hide the screenshot as soon as you apply the changes.
+@{" Titles        " LINK "SETTITLES" 0} - How the titles of the entries are made
+@{" Lists         " LINK "SETLISTS" 0} - The columns of the list of the main window
+@{" Screenshots   " LINK "SETSHOTS" 0} - The screenshot of the main window
+@{" Miscellaneous " LINK "SETMISC" 0} - Other options
 
-If screenshots are enabled, you can select from the second checkbox if the GuiGfx library will be used. GuiGfx provides good scaling of the screenshot, but it is a little bit tricky to set this up. You can find more info at @{" Installation " LINK "INST" 0} section. If this checkbox is selected, that means that iGame will not use the GuiGfx library. If the library is not installed or the prerequisites are missing, then iGame will use datatypes to show the screenshot and this checkbox will be disabled.
+@{u}Buttons@{uu}
+The "Save" button saves the settings of all the sections in the configuration file.
+The "Use" button applies the settings and closes the window, but if you close iGame, those changes are lost. The main window is updated once, even if you changed the side panel and the screenshots together, including the GuiGfx and screenshot size options.
+The "Cancel" button, or closing the window, forgets all the changes you did in it.
 
-Under that, there is a select box to choose the screenshot size. You can choose between 160x128 pixels, 320x256 pixels and custom, which lets you set the width and height manually, using the fields below the select box.
-
-@{u}Titles@{uu}
+@ENDNODE
+@NODE "SETTITLES" "Settings: Titles"
+@{lindent 3}
 The first two radio buttons set the way iGame gets the WHDLoad games/demos titles. These can be based on reading the slave files or by the game/demo parent folder name. If you choose the "Slave Contents" option the name can be more accurate, but the scanning is slower. The "Directories" option is way faster, but if the slave inside a folder is not the one the directory is named, then there is a risk to have the wrong game in the list. Have in mind that if iGame finds multiple slaves for the same game, their titles will be suffixed with the 'Alt' word.
 
 The "No Smart Spaces" disables the ability of iGame to add extra spaces on the game/demo title, where it believes it is needed, i.e. before a version number.
 
 If "Prefer igame.data" is enabled, then iGame prefers to get the entry title from the igame.data file, if that exists. If it doesn't exist, or it is disabled, then the previous settings will be used for WHDLoad based items. This doesn't have any effect on non-WHDLoad items.
 
-@{u}Misc@{uu}
+@ENDNODE
+@NODE "SETLISTS" "Settings: Lists"
+@{lindent 3}
+Under "Visible columns in main list", the "Year" and "Players" checkboxes show or hide those columns of the list of the main window. Both are visible by default. The "Title" column is always shown. The list changes as soon as you click "Save" or "Use". The width of a column, if you changed it by dragging its title, is kept when the other columns are hidden or shown, and iGame remembers the widths of the visible columns when you close it.
+
+@ENDNODE
+@NODE "SETSHOTS" "Settings: Screenshots"
+@{lindent 3}
+The first checkbox here, named "Hide Screenshots", disables the screenshot part of the main window. iGame window will be refreshed to show/hide the screenshot as soon as you apply the changes.
+
+If screenshots are enabled, you can select from the second checkbox if the GuiGfx library will be used. GuiGfx provides good scaling of the screenshot, but it is a little bit tricky to set this up. You can find more info at @{" Installation " LINK "INST" 0} section. If this checkbox is selected, that means that iGame will not use the GuiGfx library. If the library is not installed or the prerequisites are missing, then iGame will use datatypes to show the screenshot and this checkbox will be disabled.
+
+Under that, there is a select box to choose the screenshot size. You can choose between 160x128 pixels, 320x256 pixels and custom, which lets you set the width and height manually, using the fields below the select box.
+
+@ENDNODE
+@NODE "SETMISC" "Settings: Miscellaneous"
+@{lindent 3}
 The "Save stats on exit" checkbox enables the save of the statistics (i.e. times played) for each game when iGame is closed instead of every time a game is double-clicked. This might be preferred if you don't want to have iGame writing many times on the hard disk.
 
 The "Use enter to filter" checkbox changes the filter field on the main window to be initiated when you press the enter key. By default, as soon as you type something in this field, the filtering of the games list happens in real-time. On slow machines, this might be slow.
 
-The "Hide side panel" checkbox, if selected, hides the right side of the main window. This is useful if you don't need the screenshots and the filtering of the entries list by the options of the "Genres" list. This change requires restarting iGame to be applied.
+The "Hide side panel" checkbox, if selected, hides the right side of the main window. This is useful if you don't need the screenshots and the filtering of the entries list by the options of the "Genres" list. The main window changes as soon as you click "Save" or "Use". If the genre or chipset filters were set, they are reset when the side panel gets hidden.
 
 "Display favourites on start" checkbox, if selected, iGame starts showing the games that are marked as "Favourite". This is useful when you have a big collection of games, but you would like to start with your favourites ones, to select something for fast gaming.
 
-The "Save" button saves the settings in the configuration file.
-The "Use" button applies the settings, except the ones that require restart iGame, as mentioned above, but if you close iGame, those changes are lost.
-The "Cancel" button closes the window and forgets the changes you did.
+@ENDNODE
+@NODE "COLL" "Collections"
+@{lindent 3}
+A collection is a separate list of games, demos or anything else you want to launch from iGame, with its own folders to scan. For example, you can have one collection for your Amiga games and another one for your demos, or even one for the C64 games that you run in an emulator.
+
+@{b}How to use collections@{ub}
+
+ 1. Open the @{" Collections " LINK "WINCOLL" 0} window from the menu "Collections > Setup..."
+ 2. Add a collection, give it a name and add the folders it will scan
+ 3. Click "Save"
+ 4. Select the collection from the "Collections" menu
+ 5. Select "Collections > Scan Collection" to create its list of games
+
+@{b}Starting iGame@{ub}
+When iGame starts, it loads the collection that is marked as default. If there is no default collection, iGame starts with empty lists. Mark one in the Collections window if you want it loaded on start. Only one collection can be the default one.
+
+@{b}Switching collections@{ub}
+Select another collection from the "Collections" menu. iGame saves the open collection (if the "Save stats on exit" setting is on), clears the lists and loads the new one. The genre and chipset lists and the filters are reset. The name of the selected collection is shown in the title of the main window. If a collection has not been scanned yet, its list is empty.
+
+@{b}Files@{ub}
+All the files are kept in the iGame folder (PROGDIR:).
+
+ - @{b}collections.prefs@{ub}: This is a text file with all the collections. The name of each collection is in square brackets, followed by its paths, one on each line. For example:
+
+@{lindent 6}
+[Amiga Games]
+Games:AGA
+Games:ECS
+
+[Demos]
+Demos:Aga/1
+
+@{lindent 3}
+ - @{b}<name>.csv@{ub}: The list of the games of a collection, in the same format as the old gameslist.csv. The filename is created from the name of the collection: it is converted to lowercase, spaces are replaced by an underscore and all the other special characters are removed. The collection "Amiga Games" uses the file amiga_games.csv. Do not rename or edit these files by hand.
+ - @{b}igame.prefs@{ub}: It keeps the name of the default collection, in the "default_collection" entry, along with all the other settings.
+
+@{b}Names@{ub}
+A name can have up to 24 characters. When you click "Save" in the Collections window, iGame checks that there is no other csv file with the name of a new or renamed collection, or two collections that give the same filename, like "My Games" and "my_games". If there is one, a message is shown and nothing is saved until you change the name.
+
+If you rename a collection and click "Save", its csv file is renamed too. If you remove a collection and click "Save", its csv file is deleted. Nothing is renamed or deleted if you click "Cancel".
+
+@{b}Importing the lists of iGame 2.x@{ub}
+When iGame 3 starts and it finds the gameslist.csv and the repos.prefs files, and there is no collections.prefs file, it creates the collection "Gameslist" automatically, sets it as the default one and copies the paths of repos.prefs in it. The gameslist.csv file is not changed, and it is the list of the new collection, as the name "Gameslist" gives the same filename. Everything is done silently, so you will find your games as they were.
+
+From then on, iGame does not use the old files for the import again. If you want to do the import again, delete the collections.prefs file. The repos.prefs file is not changed either, but its paths are not used for scanning anymore.
+
+@ENDNODE
+@NODE "WINCOLL" "Collections Window..."
+@{lindent 3}
+This window opens from the menu item "Collections > Setup...".
+
+On the left side there is the list of the collections, with the buttons "+" and "-" below it. Click "+" to add a new collection, named "New Collection", at the end of the list. Select a collection and click "-" to remove it. The collection that is currently loaded in iGame cannot be removed.
+
+On the right side there are the details of the selected collection:
+
+ - @{b}Name@{ub}: The name of the collection, up to 24 characters. It changes as you type. It must have at least one letter or digit.
+ - @{b}Mark as default@{ub}: If selected, this collection is loaded when iGame starts. When you mark a collection, the previous default one is unmarked. You can unmark it to have no default collection.
+ - @{b}Paths@{ub}: The folders that are scanned for this collection. Use the file field to select a folder and click "Add" to add it to the list. To remove a path, select it and click "Remove". The same path cannot be added twice.
+
+Click "Save" to keep all your changes and close the window. If a name is not accepted, a message explains it and the window stays open. Click "Cancel" or the close button of the window to revert everything you changed and close it.
+
+After you add paths, select the collection from the "Collections" menu and use "Collections > Scan Collection" to find its games.
 
 @ENDNODE
 @NODE "COLL" "Collections"

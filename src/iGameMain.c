@@ -193,7 +193,7 @@ int main(int argc, char **argv)
 				break;
 
 			case MENU_SETTINGS:
-				set(app->WI_Settings, MUIA_Window_Open, TRUE);
+				settings_window_open();
 				break;
 
 			case MENU_COLLECTIONS_SETUP:

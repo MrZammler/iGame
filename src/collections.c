@@ -51,7 +51,6 @@
 #endif
 
 extern struct ObjApp* app;
-extern igame_settings *iGameSettings;
 
 static collection *collectionsHead = NULL;
 static collection *collectionsTail = NULL;
@@ -145,6 +144,16 @@ void initCollectionsRegistry(void)
 	activeCollection = NULL;
 }
 
+static void free_paths(repos_list *p)
+{
+	while (p)
+	{
+		repos_list *next = p->next;
+		free(p);
+		p = next;
+	}
+}
+
 void cleanupCollectionsRegistry(void)
 {
 	while (pendingDeletes)
@@ -158,12 +167,7 @@ void cleanupCollectionsRegistry(void)
 	while (curr != NULL)
 	{
 		collection *next = curr->next;
-		while (curr->scan_paths)
-		{
-			repos_list *path = curr->scan_paths->next;
-			free(curr->scan_paths);
-			curr->scan_paths = path;
-		}
+		free_paths(curr->scan_paths);
 		free(curr);
 		curr = next;
 	}
@@ -302,11 +306,7 @@ void collection_apply_csv_changes(void)
 	{
 		pendingCsv *next = pendingDeletes->next;
 		csv_path_from_prefix(pendingDeletes->name, old_path, sizeof(old_path));
-#ifdef __amigaos4__
-		Delete((CONST_STRPTR)old_path);
-#else
-		DeleteFile((CONST_STRPTR)old_path);
-#endif
+		deleteFile(old_path);
 		free(pendingDeletes);
 		pendingDeletes = next;
 	}
@@ -330,16 +330,6 @@ void collection_apply_csv_changes(void)
 
 		strncpy(col->filename_prefix, prefix, MAX_COLLECTION_NAME_SIZE);
 		col->filename_prefix[MAX_COLLECTION_NAME_SIZE] = '\0';
-	}
-}
-
-static void free_paths(repos_list *p)
-{
-	while (p)
-	{
-		repos_list *next = p->next;
-		free(p);
-		p = next;
 	}
 }
 
@@ -516,22 +506,43 @@ void load_collections_prefs(void)
 
 	while (fgets(line, sizeof(line), fp))
 	{
-		/* Remove trailing newline */
+		/* A line longer than the buffer is cut, and the rest of it is skipped.
+		   Otherwise the rest would be read as another line */
 		size_t len = strlen(line);
-		if (len > 0 && line[len - 1] == '\n')
-			line[len - 1] = '\0';
+		BOOL cut = FALSE;
+		if (len > 0 && line[len - 1] != '\n' && !feof(fp))
+		{
+			int ch;
+			cut = TRUE;
+			while ((ch = fgetc(fp)) != '\n' && ch != EOF)
+				;
+		}
+
+		/* Remove trailing newline */
+		while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r'))
+			line[--len] = '\0';
 
 		/* Skip empty lines and comments */
 		if (line[0] == '\0' || line[0] == ';')
 			continue;
 
-		/* Section header: [CollectionName] */
-		if (line[0] == '[' && line[strlen(line) - 1] == ']')
+		/* Section header: [CollectionName]. If the line was cut, its end is not there */
+		const char *name_end = (line[0] == '[') ? strchr(line + 1, ']') : NULL;
+		if (line[0] == '[' && (name_end || cut))
 		{
-			/* Extract collection name from [Name] */
+			/* Extract collection name from [Name], up to the size a name can have */
 			char col_name[MAX_COLLECTION_NAME_SIZE + 1];
-			strncpy(col_name, line + 1, strlen(line) - 2);
-			col_name[strlen(line) - 2] = '\0';
+			size_t name_len = name_end ? (size_t)(name_end - line) - 1 : strlen(line) - 1;
+			if (name_len > MAX_COLLECTION_NAME_SIZE)
+				name_len = MAX_COLLECTION_NAME_SIZE;
+			memcpy(col_name, line + 1, name_len);
+			col_name[name_len] = '\0';
+
+			/* A section without a usable name is skipped, together with its paths */
+			current_col = NULL;
+			last_repo = NULL;
+			if (!validate_collection_name(col_name))
+				continue;
 
 			/* Create new collection */
 			current_col = (collection *)malloc(sizeof(collection));
@@ -573,11 +584,14 @@ void load_collections_prefs(void)
 }
 
 /* Save all collections to prefs file (atomic rewrite) */
-void save_collections_prefs(void)
+BOOL save_collections_prefs(void)
 {
-	FILE *fp = fopen(DEFAULT_COLLECTIONS_FILE, "w");
+	char tmp_file[MAX_PATH_SIZE];
+	snprintf(tmp_file, sizeof(tmp_file), "%s.tmp", DEFAULT_COLLECTIONS_FILE);
+
+	FILE *fp = fopen(tmp_file, "w");
 	if (!fp)
-		return;  /* Error; could not create/write file */
+		return FALSE;  /* Error; could not create/write file */
 
 	collection *col = getCollectionsHead();
 	while (col)
@@ -597,20 +611,18 @@ void save_collections_prefs(void)
 		col = col->next;
 	}
 
-	fclose(fp);
-}
+	/* The old file is replaced only when the new one is complete */
+	BOOL saved = !ferror(fp);
+	if (fclose(fp) != 0)
+		saved = FALSE;
 
-/* Save selected collection name to igame.prefs */
-void save_default_collection_to_prefs(collection *col)
-{
-	if (!col)
-		return;
+	if (saved)
+		saved = replaceFile(tmp_file, DEFAULT_COLLECTIONS_FILE);
 
-	if (iGameSettings)
-	{
-		strncpy(iGameSettings->default_collection, col->name, MAX_COLLECTION_NAME_SIZE);
-		iGameSettings->default_collection[MAX_COLLECTION_NAME_SIZE] = '\0';
-	}
+	if (!saved)
+		deleteFile(tmp_file);
+
+	return saved;
 }
 
 /* "iGame - <collection>", or just "iGame" when no collection is active */
@@ -755,13 +767,12 @@ void collection_switch(collection *newCollection)
 	/* Freeze UI */
 	set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
 
-	/* Save the open collection like on exit */
-	if (iGameSettings->save_stats_on_exit)
-		save_list();
+	/* Save the open collection, if it has changes */
+	save_list_if_changed();
 
 	setActiveCollection(newCollection);
 
-	setStatusText("Loading collection...");
+	setStatusText(GetMBString(MSG_LoadingSavedList));
 	collection_reload_lists();
 
 	collection_update_window_title();
