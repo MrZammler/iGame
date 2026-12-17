@@ -93,18 +93,14 @@ MakeStaticHook(CollectionsPopaslStopHook, collections_popasl_stop_hook);
 /* Add new collection */
 static void collections_add_handler(void)
 {
-	/* Prompt user for collection name (simplified: default name) */
-	char new_name[MAX_COLLECTION_NAME_SIZE + 1];
-	strcpy(new_name, (CONST_STRPTR)GetMBString(MSG_DefaultCollectionName));
-
 	/* Create collection struct */
 	collection *new_col = (collection *)malloc(sizeof(collection));
 	if (!new_col)
 		return;
 
 	memset(new_col, 0, sizeof(collection));
-	strncpy(new_col->name, new_name, MAX_COLLECTION_NAME_SIZE);
-	new_col->name[MAX_COLLECTION_NAME_SIZE] = '\0';
+	/* The default name, as long as a name can be */
+	strncpy(new_col->name, (const char *)GetMBString(MSG_DefaultCollectionName), MAX_COLLECTION_NAME_SIZE);
 	new_col->scan_paths = NULL;
 	new_col->is_default = 0;
 	new_col->next = NULL;
@@ -385,35 +381,32 @@ static void save_collections(void)
 		return;
 	}
 
+	/* The collections are saved first, so if it fails nothing else has changed */
+	if (!save_collections_prefs())
+	{
+		msg_box((const char*)GetMBString(MSG_ERR_SaveFile));
+		return;
+	}
+
 	/* Rename/delete the CSV files of renamed/removed collections */
 	collection_apply_csv_changes();
 
-	/* Save collections structure */
-	save_collections_prefs();
-
-	/* Save default collection name to igame.prefs */
+	/* Save only the default collection in igame.prefs. The rest of the settings can have changes
+	   that were used but not saved, and those must not be saved from here */
 	collection *default_col = NULL;
-	collection *col = getCollectionsHead();
-	while (col)
+	for (collection *col = getCollectionsHead(); col != NULL; col = col->next)
 	{
 		if (col->is_default)
 		{
 			default_col = col;
 			break;
 		}
-		col = col->next;
 	}
 
-	/* Always save (even if NULL to clear prefs) */
-	if (default_col)
-		save_default_collection_to_prefs(default_col);
-	else
-		/* Clear default collection in prefs */
-		if (iGameSettings)
-			iGameSettings->default_collection[0] = '\0';
-
-	/* Save settings to persist the default collection name */
-	settings_save();
+	strncpy(iGameSettings->default_collection, default_col ? default_col->name : "", MAX_COLLECTION_NAME_SIZE);
+	iGameSettings->default_collection[MAX_COLLECTION_NAME_SIZE] = '\0';
+	if (!settings_write_value("default_collection", iGameSettings->default_collection))
+		msg_box((const char*)GetMBString(MSG_ERR_SaveFile));
 
 	/* Names or the list of collections may have changed */
 	collection_menu_rebuild();
@@ -471,7 +464,7 @@ APTR getCollectionsWindow(struct ObjApp *object)
 	return WindowObject,
 		MUIA_Window_Title, (ULONG)GetMBString(MSG_WI_Collections),
 		MUIA_Window_ID, MAKE_ID('C', 'O', 'L', '1'),
-		MUIA_HelpNode, "WINCOLLECTIONS",
+		MUIA_HelpNode, "WINCOLL",
 		WindowContents, VGroup,
 
 			/* Main layout: left side (collections list) + right side (details) */

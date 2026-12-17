@@ -56,7 +56,7 @@ MSG_MNMainQuitChar (//)
 Q_
 ;
 MSG_MNlabel2Game (//)
-Game
+Selection
 ;
 MSG_MNMainMenuDuplicate (//)
 Duplicate...
@@ -197,7 +197,7 @@ MSG_LA_SmartSpaces (//)
 No Smart Spaces
 ;
 MSG_GR_MiscTitle (//)
-Misc
+Miscellaneous
 ;
 MSG_LA_SaveStatsOnExit (//)
 Save stats on exit
@@ -284,7 +284,7 @@ MSG_LA_StartWithFavorites (//)
 Display favourites on start
 ;
 MSG_MNMainOpenCurrentDir (//)
-Open game folder
+Open drawer
 ;
 MSG_MNMainOpenCurrentDirChar (//)
 W_
@@ -399,4 +399,13 @@ This path already exists in the collection.
 ;
 MSG_ERR_CollectionCsvExists (//)
 A csv file named %s already exists.
+;
+MSG_GR_ListsTitle (//)
+Lists
+;
+MSG_LA_VisibleColumns (//)
+Visible columns in main list
+;
+MSG_ERR_SaveFile (//)
+Could not save the file!
 ;

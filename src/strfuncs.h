@@ -23,6 +23,8 @@
 #ifndef _STR_FUNCS_H
 #define _STR_FUNCS_H
 
+#include <stddef.h>
+
 char *strcasestr(const char *, const char *);
 char* strdup(const char *);
 void string_to_lower(char *);
@@ -30,7 +32,7 @@ char** my_split(char *, char *);
 char **str_split(char *, const char);
 int get_delimiter_position(const char *);
 void add_spaces_to_string(const char *, char *, int);
-STRPTR substring(STRPTR, int, int);
+void cutEnd(char *, size_t);
 STRPTR GetMBString(ULONG);
 BOOL isStringEmpty(const char *);
 BOOL isNumeric(const char *);
