@@ -26,8 +26,11 @@
 #define Dtpic_Classname "Dtpic.mui"
 // #define MUIA_Dtpic_Name 0x80423d72
 #define PROGDIR "PROGDIR:"
-#define DEFAULT_GAMESLIST_FILE "PROGDIR:gameslist"
+#define DEFAULT_GAMESLIST_FILE "PROGDIR:gameslist.csv"
 #define DEFAULT_REPOS_FILE "PROGDIR:repos.prefs"
+#define DEFAULT_COLLECTIONS_FILE "PROGDIR:collections.prefs"
+#define DEFAULT_COLLECTION_NAME "Default"
+#define MIGRATED_COLLECTION_NAME "Gameslist" // Canonicalises to gameslist, the CSV of iGame 2.x
 #define DEFAULT_GENRES_FILE "PROGDIR:genres"
 #define DEFAULT_SCREENSHOT_FILE "PROGDIR:igame.iff"
 #define DEFAULT_LOGO_FILE "PROGDIR:logo.iff"
@@ -77,6 +80,13 @@
 #define MAX_ARGUMENTS_SIZE 64
 #define MIN_TITLE_FILTER_CHARS 3
 #define MAX_CHIPSET_SIZE 16
+#define MAX_COLLECTION_NAME_SIZE 16
+#define MAX_FILENAME_PREFIX_SIZE 64
+#define PREFS_SECTION_MAX_SIZE 256
+#define MAX_WINDOW_TITLE_SIZE 25
+#define MAX_MENU_COLLECTIONS 25
+#define MENU_COLLECTION_ITEM_BASE 1000 // Return IDs of the collection menu items
+#define MENU_COLLECTIONS_FIXED_ITEMS 3 // Items of the Collections menu before the collections: Setup, Scan and a separator
 
 #ifndef MAKE_ID
 #define MAKE_ID(a,b,c,d) ((ULONG) (a)<<24 | (ULONG) (b)<<16 | (ULONG) (c)<<8 | (ULONG) (d))
@@ -96,6 +106,7 @@ typedef struct settings
 	int start_with_favorites;
 	int useIgameDataTitle;
 	int show_url_links;
+	char default_collection[MAX_COLLECTION_NAME_SIZE + 1];
 	int lastScanSetup;  // It keeps info of the settings on the last scan
 							// that influence the item data
 							// It is a bitfield with the following structure
@@ -123,6 +134,18 @@ typedef struct repos
 	char repo[256];
 	struct repos* next;
 } repos_list;
+
+typedef struct collection
+{
+	char name[MAX_COLLECTION_NAME_SIZE + 1];
+	char filename_prefix[MAX_COLLECTION_NAME_SIZE + 1]; // Name of the CSV on disk, without .csv. Empty until a new collection is saved
+
+	repos_list *scan_paths;
+
+	int is_default;
+
+	struct collection *next;
+} collection;
 
 typedef struct slavesList
 {
@@ -174,9 +197,10 @@ enum {
 	MENU_GAMEPROPERTIES,
 	MENU_ITEMINFO,
 	MENU_GAMEFOLDER,
+	MENU_COLLECTIONS,
+	MENU_COLLECTIONS_SETUP,
 	MENU_PREFERENCES,
 	MENU_SETTINGS,
-	MENU_REPOSITORIES,
 	MENU_MUISETTINGS,
 	MENU_LAST
 };

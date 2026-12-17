@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: http://URL/\n"
-"POT-Creation-Date: 2025-05-29 18:06+0000\n"
+"POT-Creation-Date: 2026-12-11 20:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,7 +37,7 @@ msgid "Actions"
 msgstr ""
 
 msgctxt "MSG_MNlabelScan (//)"
-msgid "Scan Repositories"
+msgid "Scan Collection"
 msgstr ""
 
 msgctxt "MSG_MNlabelScanChar (//)"
@@ -124,10 +124,6 @@ msgctxt "MSG_MNMainiGameSettings (//)"
 msgid "Settings..."
 msgstr ""
 
-msgctxt "MSG_MNlabel2GameRepositories (//)"
-msgid "Repositories..."
-msgstr ""
-
 msgctxt "MSG_MNMainMUISettings (//)"
 msgid "MUI Settings..."
 msgstr ""
@@ -182,22 +178,6 @@ msgstr ""
 
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
-msgstr ""
-
-msgctxt "MSG_WI_GameRepositories (//)"
-msgid "Game Repositories"
-msgstr ""
-
-msgctxt "MSG_BT_AddRepo (//)"
-msgid "Add"
-msgstr ""
-
-msgctxt "MSG_BT_RemoveRepo (//)"
-msgid "Remove"
-msgstr ""
-
-msgctxt "MSG_BT_CloseRepoWindow (//)"
-msgid "Close"
 msgstr ""
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
@@ -337,7 +317,7 @@ msgid "Select executable..."
 msgstr ""
 
 msgctxt "MSG_TotalNumberOfGames (//)"
-msgid "Total %d games."
+msgid "Total %d items."
 msgstr ""
 
 msgctxt "MSG_UnknownGenre (//)"
@@ -374,10 +354,6 @@ msgstr ""
 
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
-msgstr ""
-
-msgctxt "MSG_CouldNotCreateReposFile (//)"
-msgid "Could not create repos.prefs file!"
 msgstr ""
 
 msgctxt "MSG_SelectGameFromList (//)"
@@ -506,4 +482,72 @@ msgstr ""
 
 msgctxt "MSG_GR_LinksTitle (//)"
 msgid "Links"
+msgstr ""
+
+msgctxt "MSG_ItemExecutableOrSlave (//)"
+msgid "Select the slave or the executable file"
+msgstr ""
+
+msgctxt "MSG_MNlabelCollections (//)"
+msgid "Collections"
+msgstr ""
+
+msgctxt "MSG_MNCollectionsSetup (//)"
+msgid "Setup..."
+msgstr ""
+
+msgctxt "MSG_WI_Collections (//)"
+msgid "Collections"
+msgstr ""
+
+msgctxt "MSG_LA_Collections (//)"
+msgid "Collections:"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionsAdd (//)"
+msgid "+"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionsRemove (//)"
+msgid "-"
+msgstr ""
+
+msgctxt "MSG_LA_CollectionName (//)"
+msgid "Name:"
+msgstr ""
+
+msgctxt "MSG_CH_CollectionDefault (//)"
+msgid "Mark as default"
+msgstr ""
+
+msgctxt "MSG_LA_CollectionPaths (//)"
+msgid "Paths"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionsSAVE (//)"
+msgid "Save"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionsCancel (//)"
+msgid "Cancel"
+msgstr ""
+
+msgctxt "MSG_DefaultCollectionName (//)"
+msgid "New Collection"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionPathAdd (//)"
+msgid "Add"
+msgstr ""
+
+msgctxt "MSG_BT_CollectionPathRemove (//)"
+msgid "Remove"
+msgstr ""
+
+msgctxt "MSG_ERR_CollectionPathExists (//)"
+msgid "This path already exists in the collection."
+msgstr ""
+
+msgctxt "MSG_ERR_CollectionCsvExists (//)"
+msgid "A csv file named %s already exists."
 msgstr ""

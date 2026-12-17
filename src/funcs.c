@@ -60,6 +60,7 @@
 #include "genresList.h"
 #include "chipsetList.h"
 #include "funcs.h"
+#include "collections.h"
 
 #ifdef BENCH
 #define BENCH_DECLARE     struct DateStamp _bench_s, _bench_e
@@ -88,8 +89,8 @@ static int get_cycle_index(Object *);
 static void showSlavesList(void);
 static LONG xget(Object *, ULONG);
 static void setLastScanBitfield(void);
+static void showDefaultScreenshot(void);
 
-repos_list *item_repos = NULL, *repos = NULL;
 igame_settings *current_settings = NULL;
 listFilters filters = {0};
 
@@ -160,6 +161,7 @@ static void setDefaultSettings(igame_settings *settings)
 	current_settings->screenshot_height		= 128;
 	current_settings->start_with_favorites	= FALSE;
 	current_settings->lastScanSetup			= 0;
+	current_settings->default_collection[0] = '\0';
 }
 
 static void getPrefsPath(STRPTR prefsPath, STRPTR prefsFile)
@@ -240,6 +242,8 @@ igame_settings *load_settings(const char* filename)
 					current_settings->useIgameDataTitle = atoi((const char*)file_line + 21);
 				if (!strncmp(file_line, "last_scan_setup=", 16))
 					current_settings->lastScanSetup = atoi((const char*)file_line + 16);
+				if (!strncmp(file_line, "default_collection=", 19))
+					strncpy(current_settings->default_collection, (const char*)file_line + 19, MAX_COLLECTION_NAME_SIZE);
 			}
 			while (1);
 
@@ -259,56 +263,7 @@ igame_settings *load_settings(const char* filename)
 	return current_settings;
 }
 
-static void load_repos(const char* filename)
-{
-	const int buffer_size = 512;
-	STRPTR file_line = malloc(buffer_size * sizeof(char));
-
-	if (file_line == NULL)
-	{
-		msg_box((const char*)GetMBString(MSG_NotEnoughMemory));
-		return;
-	}
-
-	const BPTR fprepos = Open((CONST_STRPTR)filename, MODE_OLDFILE);
-	if (fprepos)
-	{
-		char *repo_path = malloc(sizeof(char) * MAX_PATH_SIZE);
-
-		while (FGets(fprepos, file_line, buffer_size))
-		{
-			if (file_line[strlen(file_line) - 1] == '\n') file_line[strlen(file_line) - 1] = '\0';
-			if (strlen(file_line) == 0)
-				break;
-
-			item_repos = (repos_list *)calloc(1, sizeof(repos_list));
-			item_repos->next = NULL;
-
-			getFullPath(file_line, repo_path);
-			strcpy(item_repos->repo, repo_path);
-
-			if (repos == NULL)
-			{
-				repos = item_repos;
-			}
-			else
-			{
-				item_repos->next = repos;
-				repos = item_repos;
-			}
-
-			DoMethod(app->LV_GameRepositories, MUIM_List_InsertSingle, item_repos->repo, 1, MUIV_List_Insert_Bottom);
-		}
-
-		free(repo_path);
-		Close(fprepos);
-	}
-
-	if (file_line)
-		free(file_line);
-}
-
-static void populateGenresLists(void)
+void populateGenresLists(void)
 {
 	if (!current_settings->hide_side_panel)
 	{
@@ -368,6 +323,21 @@ static void populateChipsetList(void)
 	set(app->CY_ChipsetList, MUIA_Cycle_Entries, app->CY_ChipsetListContent);
 }
 
+static void loadActiveCollectionCSV(void)
+{
+	const collection *col = getActiveCollection();
+	if (!col)
+		return;
+
+	char csv_path[MAX_PATH_SIZE];
+	build_collection_csv_path(col, csv_path, sizeof(csv_path));
+
+	BENCH_DECLARE;
+	BENCH_START();
+	slavesListLoadFromCSV(csv_path);
+	BENCH_END("CSV load");
+}
+
 // Clears the list of items
 static void clear_gameslist(void)
 {
@@ -375,14 +345,58 @@ static void clear_gameslist(void)
 	set(app->LV_GamesList, MUIA_NList_Quiet, TRUE);
 }
 
+// Replaces the loaded lists with the ones of the active collection
+void collection_reload_lists(void)
+{
+	emptySlavesList();
+	emptyGenresList();
+	emptyChipsetList();
+
+	if (!current_settings->hide_side_panel)
+		DoMethod(app->LV_GenresList, MUIM_List_Clear);
+	DoMethod(app->LV_WI_Information_Genre, MUIM_List_Clear);
+
+	// Reset the filters to show all
+	nnset(app->STR_Filter, MUIA_String_Contents, "");
+	nnset(app->CY_FilterList, MUIA_Cycle_Active, GROUP_SHOWALL);
+	if (!current_settings->hide_side_panel)
+		nnset(app->CY_ChipsetList, MUIA_Cycle_Active, 0);
+
+	loadActiveCollectionCSV();
+
+	populateGenresLists();
+	if (!current_settings->hide_side_panel)
+		populateChipsetList();
+	filter_change();
+
+	showDefaultScreenshot();
+}
+
 void app_start(void)
 {
-	// check if the gamelist csv file exists. If not, try to load the old one
-	char csvFilename[32];
-	strcpy(csvFilename, (CONST_STRPTR)DEFAULT_GAMESLIST_FILE);
-	strcat(csvFilename, ".csv");
+	/* Initialize collections registry from prefs file */
+	initCollectionsRegistry();
+	load_collections_prefs();
 
-	load_repos(DEFAULT_REPOS_FILE);
+	/* Load default collection from igame.prefs if set */
+	if (current_settings && !isStringEmpty(current_settings->default_collection))
+	{
+		collection *default_col = getCollectionsHead();
+		while (default_col)
+		{
+			if (strcmp(default_col->name, current_settings->default_collection) == 0)
+			{
+				setActiveCollection(default_col);
+				default_col->is_default = 1;  /* Sync UI checkbox state */
+				break;
+			}
+			default_col = default_col->next;
+		}
+	}
+
+	collection_update_window_title();
+	collection_menu_rebuild();
+
 	apply_settings();
 
 	if (current_settings->start_with_favorites)
@@ -398,15 +412,10 @@ void app_start(void)
 
 	set(app->WI_MainWindow, MUIA_Window_Open, TRUE);
 
-	// Load the slaves list from the gameslist file
+	// Load the default collection's list, if there is one
 	setStatusText(GetMBString(MSG_LoadingSavedList));
 	set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
-	{
-		BENCH_DECLARE;
-		BENCH_START();
-		slavesListLoadFromCSV(csvFilename);
-		BENCH_END("CSV load");
-	}
+	loadActiveCollectionCSV();
 
 	populateGenresLists(); // This calls the filter_change()
 	if (!current_settings->hide_side_panel)
@@ -989,19 +998,24 @@ static BOOL examineFolder(char *path)
 	return success;
 }
 
-void scan_repositories(void)
+void scan_collection(void)
 {
-	if (repos)
+	const collection *col = getActiveCollection();
+	if (col && col->scan_paths)
 	{
 		BENCH_DECLARE;
 		BENCH_START();
 		set(app->WI_MainWindow, MUIA_Window_Sleep, TRUE);
 
-		for (item_repos = repos; item_repos != NULL; item_repos = item_repos->next)
+		char status[128];
+		snprintf(status, sizeof(status), (const char*)GetMBString(MSG_ScanningPleaseWait), col->name);
+		setStatusText(status);
+
+		for (repos_list *path = col->scan_paths; path != NULL; path = path->next)
 		{
-			if(check_path_exists(item_repos->repo))
+			if(check_path_exists(path->repo))
 			{
-				if (!(examineFolder(item_repos->repo))) break;
+				if (!(examineFolder(path->repo))) break;
 			}
 		}
 		setStatusText(GetMBString(MSG_ScanCompletedUpdatingList));
@@ -1199,99 +1213,6 @@ void game_click(void)
 	}
 }
 
-/*
-* Adds a repository (path on the disk)
-* to the list of repositories
-*/
-void repo_add(void)
-{
-	int bufSize = sizeof(char) * MAX_PATH_SIZE;
-	char *buf = malloc(bufSize);
-	char* repo_path = NULL;
-	get(app->PA_RepoPath, MUIA_String_Contents, &repo_path);
-
-	if (repo_path && strlen(repo_path) != 0)
-	{
-		item_repos = (repos_list *)calloc(1, sizeof(repos_list));
-		item_repos->next = NULL;
-
-		if(repo_path[strlen(repo_path) - 1] == '/')
-		{
-			repo_path[strlen(repo_path) - 1] = '\0';
-		}
-
-		getFullPath(repo_path, buf);
-		strcpy(item_repos->repo, buf);
-		if (isPathOnAssign(repo_path))
-		{
-			strcpy(item_repos->repo, repo_path);
-		}
-
-		if (repos == NULL)
-			repos = item_repos;
-		else
-		{
-			item_repos->next = repos;
-			repos = item_repos;
-		}
-
-		DoMethod(app->LV_GameRepositories, MUIM_List_InsertSingle, item_repos->repo, 1, MUIV_List_Insert_Bottom);
-	}
-	free(buf);
-}
-
-void repo_remove(void)
-{
-	char *path = NULL;
-	DoMethod(app->LV_GameRepositories, MUIM_List_GetEntry, MUIV_List_GetEntry_Active, &path);
-
-	repos_list *prevRepo = NULL;
-	for (item_repos = repos; item_repos != NULL; item_repos = item_repos->next)
-	{
-		if (!strcmp(path, item_repos->repo))
-		{
-			if (prevRepo->repo)
-			{
-				prevRepo->next = item_repos->next;
-			}
-			else
-			{
-				repos = item_repos->next;
-			}
-			free(item_repos);
-			DoMethod(app->LV_GameRepositories, MUIM_List_Remove, MUIV_List_Remove_Active);
-			return;
-		}
-		prevRepo = item_repos;
-	}
-}
-
-/*
-* Writes the repositories to the repo.prefs file
-*/
-void repo_stop(void)
-{
-	const BPTR fprepos = Open((CONST_STRPTR)DEFAULT_REPOS_FILE, MODE_NEWFILE);
-	if (!fprepos)
-	{
-		msg_box((const char*)GetMBString(MSG_CouldNotCreateReposFile));
-	}
-	else
-	{
-		CONST_STRPTR repo_path = NULL;
-		for (int i = 0;; i++)
-		{
-			DoMethod(app->LV_GameRepositories, MUIM_List_GetEntry, i, &repo_path);
-			if (!repo_path)
-				break;
-
-			FPuts(fprepos, repo_path);
-			FPutC(fprepos, '\n');
-		}
-		Close(fprepos);
-	}
-}
-
 // Shows the Properties window populating the information fields
 void slaveProperties(void)
 {
@@ -1397,13 +1318,6 @@ void app_stop(void)
 	emptySlavesList();
 	emptyGenresList();
 
-	while (repos)
-	{
-		repos_list *next = repos->next;
-		free(repos);
-		repos = next;
-	}
-
 	if (current_settings)
 	{
 		free(current_settings);
@@ -1413,9 +1327,16 @@ void app_stop(void)
 
 void save_list(void)
 {
+	const collection *col = getActiveCollection();
+	if (!col)
+		return;
+
+	char csv_path[MAX_PATH_SIZE];
+	build_collection_csv_path(col, csv_path, sizeof(csv_path));
+
 	BENCH_DECLARE;
 	BENCH_START();
-	slavesListSaveToCSV(DEFAULT_GAMESLIST_FILE);
+	slavesListSaveToCSV(csv_path);
 	BENCH_END("CSV save");
 }
 
@@ -1573,7 +1494,12 @@ void settings_use(void)
 void settings_save(void)
 {
 	settings_use();
+	settings_write();
+}
 
+// Writes the settings as they are in memory, without reading them from the GUI
+void settings_write(void)
+{
 	const int buffer_size = 512;
 	char* file_line = malloc(buffer_size * sizeof(char));
 	if (file_line == NULL)
@@ -1623,6 +1549,8 @@ void settings_save(void)
 	snprintf(file_line, buffer_size, "use_igame.data_title=%d\n", current_settings->useIgameDataTitle);
 	FPuts(fpsettings, (CONST_STRPTR)file_line);
 	snprintf(file_line, buffer_size, "last_scan_setup=%d\n", current_settings->lastScanSetup);
+	FPuts(fpsettings, (CONST_STRPTR)file_line);
+	snprintf(file_line, buffer_size, "default_collection=%s\n", current_settings->default_collection);
 	FPuts(fpsettings, (CONST_STRPTR)file_line);
 
 	Close(fpsettings);

@@ -126,10 +126,6 @@ msgctxt "MSG_MNMainiGameSettings (//)"
 msgid "Settings..."
 msgstr "Ayarlar..."
 
-msgctxt "MSG_MNlabel2GameRepositories (//)"
-msgid "Repositories..."
-msgstr "Oyun Depoları..."
-
 msgctxt "MSG_MNMainMUISettings (//)"
 msgid "MUI Settings..."
 msgstr "MUI Ayarları..."
@@ -185,22 +181,6 @@ msgstr "Tamam"
 msgctxt "MSG_BT_PropertiesCancel (//)"
 msgid "Cancel"
 msgstr "Vazgeç"
-
-msgctxt "MSG_WI_GameRepositories (//)"
-msgid "Game Repositories"
-msgstr "Oyun Depoları"
-
-msgctxt "MSG_BT_AddRepo (//)"
-msgid "Add"
-msgstr "Ekle"
-
-msgctxt "MSG_BT_RemoveRepo (//)"
-msgid "Remove"
-msgstr "Kaldır"
-
-msgctxt "MSG_BT_CloseRepoWindow (//)"
-msgid "Close"
-msgstr "Kapat"
 
 msgctxt "MSG_WI_AddNonWHDLoad (//)"
 msgid "Add a Game"
@@ -377,10 +357,6 @@ msgstr "WHDload veya oyunu yürütürken hata.\n Lütfen Whdload uygulumasının
 msgctxt "MSG_ScanningPleaseWait (//)"
 msgid "Scanning [%s]. Please wait..."
 msgstr "[%s] Taranıyor. Lütfen bekleyin..."
-
-msgctxt "MSG_CouldNotCreateReposFile (//)"
-msgid "Could not create repos.prefs file!"
-msgstr "repos.prefs dosyası oluşturulamadı!"
 
 msgctxt "MSG_SelectGameFromList (//)"
 msgid "Please select an entry from the list."

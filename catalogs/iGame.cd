@@ -14,7 +14,7 @@ MSG_MNlabel2Actions (//)
 Actions
 ;
 MSG_MNlabelScan (//)
-Scan Repositories
+Scan Collection
 ;
 MSG_MNlabelScanChar (//)
 R_
@@ -79,9 +79,6 @@ Settings
 MSG_MNMainiGameSettings (//)
 Settings...
 ;
-MSG_MNlabel2GameRepositories (//)
-Repositories...
-;
 MSG_MNMainMUISettings (//)
 MUI Settings...
 ;
@@ -123,18 +120,6 @@ Save
 ;
 MSG_BT_PropertiesCancel (//)
 Cancel
-;
-MSG_WI_GameRepositories (//)
-Game Repositories
-;
-MSG_BT_AddRepo (//)
-Add
-;
-MSG_BT_RemoveRepo (//)
-Remove
-;
-MSG_BT_CloseRepoWindow (//)
-Close
 ;
 MSG_WI_AddNonWHDLoad (//)
 Add a Game
@@ -239,7 +224,7 @@ MSG_GameExecutable (//)
 Select executable...
 ;
 MSG_TotalNumberOfGames (//)
-Total %d games.
+Total %d items.
 ;
 MSG_UnknownGenre (//)
 Unknown
@@ -267,9 +252,6 @@ Error while executing the selected entry.\nPlease make sure WHDLoad is in your p
 ;
 MSG_ScanningPleaseWait (//)
 Scanning [%s]. Please wait...
-;
-MSG_CouldNotCreateReposFile (//)
-Could not create repos.prefs file!
 ;
 MSG_SelectGameFromList (//)
 Please select an entry from the list.
@@ -369,3 +351,52 @@ Links
 ;
 MSG_ItemExecutableOrSlave (//)
 Select the slave or the executable file
+;
+MSG_MNlabelCollections (//)
+Collections
+;
+MSG_MNCollectionsSetup (//)
+Setup...
+;
+MSG_WI_Collections (//)
+Collections
+;
+MSG_LA_Collections (//)
+Collections:
+;
+MSG_BT_CollectionsAdd (//)
++
+;
+MSG_BT_CollectionsRemove (//)
+-
+;
+MSG_LA_CollectionName (//)
+Name:
+;
+MSG_CH_CollectionDefault (//)
+Mark as default
+;
+MSG_LA_CollectionPaths (//)
+Paths
+;
+MSG_BT_CollectionsSAVE (//)
+Save
+;
+MSG_BT_CollectionsCancel (//)
+Cancel
+;
+MSG_DefaultCollectionName (//)
+New Collection
+;
+MSG_BT_CollectionPathAdd (//)
+Add
+;
+MSG_BT_CollectionPathRemove (//)
+Remove
+;
+MSG_ERR_CollectionPathExists (//)
+This path already exists in the collection.
+;
+MSG_ERR_CollectionCsvExists (//)
+A csv file named %s already exists.
+;
