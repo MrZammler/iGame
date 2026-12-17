@@ -425,6 +425,69 @@ Click "Save" to keep all your changes and close the window. If a name is not acc
 After you add paths, select the collection from the "Collections" menu and use "Collections > Scan Collection" to find its games.
 
 @ENDNODE
+@NODE "COLL" "Collections"
+@{lindent 3}
+A collection is a separate list of games, demos or anything else you want to launch from iGame, with its own folders to scan. For example, you can have one collection for your Amiga games and another one for your demos, or even one for the C64 games that you run in an emulator.
+
+@{b}How to use collections@{ub}
+
+ 1. Open the @{" Collections " LINK "WINCOLL" 0} window from the menu "Collections > Setup..."
+ 2. Add a collection, give it a name and add the folders it will scan
+ 3. Click "Save"
+ 4. Select the collection from the "Collections" menu
+ 5. Select "Collections > Scan Collection" to create its list of games
+
+@{b}Starting iGame@{ub}
+When iGame starts, it loads the collection that is marked as default. If there is no default collection, iGame starts with empty lists. Mark one in the Collections window if you want it loaded on start. Only one collection can be the default one.
+
+@{b}Switching collections@{ub}
+Select another collection from the "Collections" menu. iGame saves the open collection (if the "Save stats on exit" setting is on), clears the lists and loads the new one. The genre and chipset lists and the filters are reset. The name of the selected collection is shown in the title of the main window. If a collection has not been scanned yet, its list is empty.
+
+@{b}Files@{ub}
+All the files are kept in the iGame folder (PROGDIR:).
+
+ - @{b}collections.prefs@{ub}: This is a text file with all the collections. The name of each collection is in square brackets, followed by its paths, one on each line. For example:
+
+@{lindent 6}
+[Amiga Games]
+Games:AGA
+Games:ECS
+
+[Demos]
+Demos:Aga/1
+
+@{lindent 3}
+ - @{b}<name>.csv@{ub}: The list of the games of a collection, in the same format as the old gameslist.csv. The filename is created from the name of the collection: it is converted to lowercase, spaces are replaced by an underscore and all the other special characters are removed. The collection "Amiga Games" uses the file amiga_games.csv. Do not rename or edit these files by hand.
+ - @{b}igame.prefs@{ub}: It keeps the name of the default collection, in the "default_collection" entry, along with all the other settings.
+
+@{b}Names@{ub}
+A name can have up to 16 characters. When you click "Save" in the Collections window, iGame checks that there is no other csv file with the name of a new or renamed collection, or two collections that give the same filename, like "My Games" and "my_games". If there is one, a message is shown and nothing is saved until you change the name.
+
+If you rename a collection and click "Save", its csv file is renamed too. If you remove a collection and click "Save", its csv file is deleted. Nothing is renamed or deleted if you click "Cancel".
+
+@{b}Importing the lists of iGame 2.x@{ub}
+When iGame 3 starts and it finds the gameslist.csv and the repos.prefs files, and there is no collections.prefs file, it creates the collection "Gameslist" automatically, sets it as the default one and copies the paths of repos.prefs in it. The gameslist.csv file is not changed, and it is the list of the new collection, as the name "Gameslist" gives the same filename. Everything is done silently, so you will find your games as they were.
+
+From then on, iGame does not use the old files for the import again. If you want to do the import again, delete the collections.prefs file. The repos.prefs file is not changed either, but its paths are not used for scanning anymore.
+
+@ENDNODE
+@NODE "WINCOLL" "Collections Window..."
+@{lindent 3}
+This window opens from the menu item "Collections > Setup...".
+
+On the left side there is the list of the collections, with the buttons "+" and "-" below it. Click "+" to add a new collection, named "New Collection", at the end of the list. Select a collection and click "-" to remove it. The collection that is currently loaded in iGame cannot be removed.
+
+On the right side there are the details of the selected collection:
+
+ - @{b}Name@{ub}: The name of the collection, up to 16 characters. It changes as you type. It must have at least one letter or digit.
+ - @{b}Mark as default@{ub}: If selected, this collection is loaded when iGame starts. When you mark a collection, the previous default one is unmarked. You can unmark it to have no default collection.
+ - @{b}Paths@{ub}: The folders that are scanned for this collection. Use the file field to select a folder and click "Add" to add it to the list. To remove a path, select it and click "Remove". The same path cannot be added twice.
+
+Click "Save" to keep all your changes and close the window. If a name is not accepted, a message explains it and the window stays open. Click "Cancel" or the close button of the window to revert everything you changed and close it.
+
+After you add paths, select the collection from the "Collections" menu and use "Collections > Scan Collection" to find its games.
+
+@ENDNODE
 @NODE "TODO" "Todo & Bugs"
 @{lindent 3}
 Since iGame got open source, we prefer to use GitHub to log all the issues and the features/changes we want to develop on the application. So, if you have a suggestion or an idea, or a problem with how iGame works, please open an issue at:
