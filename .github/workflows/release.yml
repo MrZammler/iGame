@@ -20,10 +20,10 @@ jobs:
       image: walkero/docker4amigavbcc:m68k-amigaos
     steps:
       - name: Pull code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Download binaries
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           pattern: iGame-*
           merge-multiple: true
@@ -32,7 +32,7 @@ jobs:
         run: make -f Makefile.docker release DRONE_TAG=${{ github.ref_name }}
 
       - name: Upload archive
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: iGame-lha
           path: iGame-*.lha
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download archive
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: iGame-lha
 
@@ -60,12 +60,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Pull code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           sparse-checkout: aminet.readme
 
       - name: Download archive
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: iGame-lha
 
@@ -76,15 +76,10 @@ jobs:
           sed "s/VERSION_TAG/${{ github.ref_name }}/" aminet.readme > ./aminet-release/iGame.readme
 
       - name: Upload via FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
-        with:
-          server: main.aminet.net
-          port: 21
-          username: anonymous
-          password: walkero@gmail.com
-          protocol: ftp
-          server-dir: ./new/
-          local-dir: aminet-release/
+        run: |
+          curl --ftp-pasv --retry 3 --retry-all-errors -u anonymous:walkero@gmail.com \
+            -T aminet-release/iGame.lha -T aminet-release/iGame.readme \
+            ftp://main.aminet.net/new/
 
   os4depot:
     name: Upload to OS4Depot
@@ -92,12 +87,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Pull code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           sparse-checkout: os4depot.readme
 
       - name: Download archive
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         with:
           name: iGame-lha
 
@@ -116,7 +111,7 @@ jobs:
           server: os4depot.net
           port: 21
           username: ftp
-          password: ""
+          password: ftp
           protocol: ftp
           server-dir: ./upload/
           local-dir: os4depot-release/
