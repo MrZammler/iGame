@@ -18,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: walkero/docker4amigavbcc:latest-m68k
+      options: --pull always
     steps:
       - name: Pull code
         uses: actions/checkout@v4

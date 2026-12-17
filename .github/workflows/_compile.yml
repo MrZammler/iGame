@@ -19,6 +19,7 @@ jobs:
           - { cpu: "MOS", image: "walkero/docker4amigavbcc:latest-mos" }
     container:
       image: ${{ matrix.image }}
+      options: --pull always
     steps:
       - name: Pull code
         uses: actions/checkout@v4

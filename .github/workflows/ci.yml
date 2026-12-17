@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: walkero/docker4amigavbcc:latest-m68k
+      options: --pull always
     env:
       OS4DEPOT_PASSPHRASE: ${{ secrets.OS4DEPOT_PASSPHRASE }}
     steps:
