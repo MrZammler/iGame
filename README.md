@@ -1,5 +1,4 @@
 [![Translation status](https://translate.igame.rocks/widget/igame/igame-app/status-badge.png)](https://translate.igame.rocks/engage/igame/)
-[![Build Status](https://drone-gh.intercube.gr/api/badges/MrZammler/iGame/status.svg)](https://drone-gh.intercube.gr/MrZammler/iGame)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/0c890051ba05476f8ea4f9e4ad846a7c)](https://www.codacy.com/gh/walkero-gr/iGame/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=walkero-gr/iGame&amp;utm_campaign=Badge_Grade)
 
 ## Notice of License and Restrictions

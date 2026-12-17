@@ -1,0 +1,34 @@
+name: Compile iGame
+
+on:
+  workflow_call:
+
+jobs:
+  compile:
+    name: Compile ${{ matrix.cpu }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { cpu: "000", image: "walkero/docker4amigavbcc:latest-m68k" }
+          - { cpu: "030", image: "walkero/docker4amigavbcc:latest-m68k" }
+          - { cpu: "040", image: "walkero/docker4amigavbcc:latest-m68k" }
+          - { cpu: "060", image: "walkero/docker4amigavbcc:latest-m68k" }
+          - { cpu: "OS4", image: "walkero/docker4amigavbcc:latest-ppc" }
+          - { cpu: "MOS", image: "walkero/docker4amigavbcc:latest-mos" }
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - name: Pull code
+        uses: actions/checkout@v4
+
+      - name: Compile iGame
+        run: make -f Makefile.docker CPU=${{ matrix.cpu }}
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: iGame-${{ matrix.cpu }}
+          path: iGame.${{ matrix.cpu }}
+          if-no-files-found: error
